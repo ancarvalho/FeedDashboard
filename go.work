@@ -1,0 +1,11 @@
+go 1.25.0
+
+
+use (
+	./core	
+)
+
+replace (
+	github.com/a-h/templ => github.com/a-h/templ v0.3.943
+	github.com/rs/zerolog => github.com/rs/zerolog v1.34.0
+)
