@@ -2,6 +2,7 @@ package app
 
 import (
 	"FeedDashboard/models"
+	"FeedDashboard/utils"
 	"context"
 
 	"fmt"
@@ -24,7 +25,6 @@ type activeWidgetState struct {
 	FieldStates map[string]fieldState
 }
 
-type AssetResolver func(originalPath string) string
 
 type WidgetManager struct {
 	store         models.Store
@@ -34,7 +34,6 @@ type WidgetManager struct {
 	initializing  map[string]chan struct{} // Tracks widgets currently being initialized
 	mu            sync.RWMutex
 	appCtx        context.Context
-	AssetResolver AssetResolver
 	eventChan     chan models.WidgetUpdateEvent
 	scheduler     *scheduler.Service
 	eventBus      *eventbus.EventBus
@@ -42,7 +41,7 @@ type WidgetManager struct {
 	pauseTimer    *time.Timer
 }
 
-func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster models.Broadcaster, logger zerolog.Logger, assetResolver AssetResolver, lockScheduler bool) (*WidgetManager, error) {
+func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster models.Broadcaster, logger zerolog.Logger, lockScheduler bool) (*WidgetManager, error) {
 	if _, ok := store.(*data.Store); !ok {
 		return nil, fmt.Errorf("WidgetManager requires a concrete *data.Store instance")
 	}
@@ -62,7 +61,6 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 		activeWidgets: make(map[string]*activeWidgetState),
 		initializing:  make(map[string]chan struct{}),
 		appCtx:        appCtx,
-		AssetResolver: assetResolver,
 		eventChan:     make(chan models.WidgetUpdateEvent, 100), // Buffered channel
 		scheduler:     sched,
 		eventBus:      eb,
@@ -214,8 +212,6 @@ func (wm *WidgetManager) Listen() {
 				case "error":
 					wm.logger.Err(event.Error).Str("widget_id", event.WidgetID).Msg("Widget Actor reported error")
 					// Optionally broadcast error state to UI
-				case "toast":
-					// Handle toast notifications
 				}
 			}()
 		}

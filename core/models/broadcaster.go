@@ -15,4 +15,5 @@ type Broadcaster interface {
 	BroadcastEvent(payload map[string]interface{})
 	SendToDevice(targetID string, payload map[string]interface{})
 	GetClients() []ClientInfo
+	GetConnectionCount() int 
 }

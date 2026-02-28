@@ -2,20 +2,21 @@ package router
 
 import (
 	"FeedDashboard/app"
-	"log"
+	"FeedDashboard/middlewares"
+	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/gorilla/mux"
 )
 
-func Routes(commonServices app.CommonServices) *http.Server {
+func Routes(commonServices app.CommonServices, port uint16) *http.Server {
 
 	r := mux.NewRouter()
-	r.Use(app.LoggingMiddleware(log.Logger))
+	r.Use(middlewares.LoggingMiddleware(commonServices.Logger))
 
 	return &http.Server{
-		Addr:        ":" + *port,
+		Addr:        fmt.Sprintf(":%d", port),
 		Handler:     r,
 		ReadTimeout: 15 * time.Second,
 		IdleTimeout: 60 * time.Second,
