@@ -35,9 +35,9 @@ type WidgetManager struct {
 	mu            sync.RWMutex
 	appCtx        context.Context
 	eventChan     chan models.WidgetUpdateEvent
-	scheduler     *scheduler.Service
-	eventBus      *eventbus.EventBus
-	notifications *notifications.Manager
+	scheduler     *Scheduler
+	eventBus      *EventBus
+	notifications *NotificationManager
 	pauseTimer    *time.Timer
 }
 
@@ -46,9 +46,9 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 		return nil, fmt.Errorf("WidgetManager requires a concrete *data.Store instance")
 	}
 
-	sched := scheduler.NewScheduler(logger, 20) // 20 workers
-	eb := eventbus.NewEventBus(logger)
-	nm := notifications.NewManager(logger, 100, eb, store)
+	sched := NewScheduler(logger, 20) // 20 workers
+	eb := NewEventBus(logger)
+	nm := NewNotificationManager(logger, 100, eb, store)
 
 	if lockScheduler {
 		sched.SetLocked(true)

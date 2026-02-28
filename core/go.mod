@@ -8,8 +8,9 @@ require (
 )
 
 require (
+	github.com/a-h/templ v0.3.1001
 	github.com/mattn/go-colorable v0.1.13 // indirect
-	github.com/mattn/go-isatty v0.0.19 // indirect
+	github.com/mattn/go-isatty v0.0.20 // indirect
 	golang.org/x/net v0.51.0
 	golang.org/x/sys v0.41.0 // indirect
 )

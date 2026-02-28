@@ -36,8 +36,6 @@ type Store interface {
 	UpdateWidgetParentAndOrder(ctx context.Context, widgetID string, newPageID string, newParentID *string, orderedWidgetIDs []string) error
 	UpdateWidgetOrdersForParent(ctx context.Context, pageID string, parentID *string, orderedWidgetIDs []string) error
 	GetMaxWidgetOrderForParent(ctx context.Context, pageID string, parentID *string) (int, error)
-	SaveSpecificWidgetData(ctx context.Context, widgetType string, specificDataID string, data_any interface{}) error
-	GetSpecificWidgetDataRow(ctx context.Context, widgetType string, specificDataID string) (*sql.Row, error)
 	DeleteSpecificWidgetData(ctx context.Context, widgetType string, specificDataID string) error
 	GetWidgetLastFetchedAt(ctx context.Context, widgetType string, specificDataID string) (int64, error)
 	MoveWidget(ctx context.Context, pageID string, widgetID string, newParentID *string, newOrder int) error

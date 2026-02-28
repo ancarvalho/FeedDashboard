@@ -10,7 +10,7 @@ import (
 type CommonServices struct {
 	Store         models.Store
 	Broadcaster   models.Broadcaster
-	WidgetManager *widgetmanager.WidgetManager
+	WidgetManager *WidgetManager
 	Logger        zerolog.Logger
 	assets        embedded.EmbeddedAssets
 }
