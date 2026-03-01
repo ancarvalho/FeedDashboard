@@ -105,11 +105,11 @@ func (h *WidgetActionHandlers) GenerateStaticPreviews(forceAll bool, specificTyp
 		
 		// Add asset tags before the widget content
 		if meta.StylesheetPath != "" {
-			resolvedPath := h.AssetResolver(meta.StylesheetPath)
+			resolvedPath := h.Assets.GetHashedPath(meta.StylesheetPath)
 			fmt.Fprintf(&buf, "<link rel=\"stylesheet\" href=\"/static/%s\">\n", resolvedPath)
 		}
 		if meta.ScriptPath != "" {
-			resolvedPath := h.AssetResolver(meta.ScriptPath)
+			resolvedPath := h.Assets.GetHashedPath(meta.ScriptPath)
 			fmt.Fprintf(&buf, "<script src=\"/static/%s\"></script>\n", resolvedPath)
 		}
 

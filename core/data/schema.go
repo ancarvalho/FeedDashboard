@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"FeedDashboard/models"
+	"FeedDashboard/utils"
 )
 
 var registeredWidgetDataTables = make(map[string]reflect.Type)
@@ -124,7 +125,7 @@ func (s *Store) EnsureSchema() error {
 	if pageCount == 0 {
 		now := time.Now().Unix()
 		defaultPage := models.PageConfig{
-			ID:        models.NewID(),
+			ID:        utils.NewID(),
 			Name:      "Home",
 			PageOrder: 1,
 			IsDefault: true,

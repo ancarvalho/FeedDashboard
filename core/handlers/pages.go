@@ -3,6 +3,7 @@ package handlers
 import (
 	"FeedDashboard/app"
 	"FeedDashboard/models"
+	"FeedDashboard/templates/layout"
 	"FeedDashboard/templates/pages"
 	"FeedDashboard/templates/partials"
 	"fmt"
@@ -59,12 +60,12 @@ func (h *PageHandlers) DashboardPage(w http.ResponseWriter, r *http.Request) {
 		if hasMeta {
 			if meta.ScriptPath != "" {
 				manifestKey := fmt.Sprintf("widgets/%s", meta.ScriptPath)
-				hashedPath := app.GetHashedPath(manifestKey)
+				hashedPath := h.Assets.GetHashedPath(manifestKey)
 				widgetScriptPaths[hashedPath] = struct{}{}
 			}
 			if meta.StylesheetPath != "" {
 				manifestKey := fmt.Sprintf("widgets/%s", meta.StylesheetPath)
-				hashedPath := app.GetHashedPath(manifestKey)
+				hashedPath := h.Assets.GetHashedPath(manifestKey)
 				widgetStylesheetPaths[hashedPath] = struct{}{}
 			}
 		}

@@ -12,5 +12,5 @@ type CommonServices struct {
 	Broadcaster   models.Broadcaster
 	WidgetManager *WidgetManager
 	Logger        zerolog.Logger
-	assets        embedded.EmbeddedAssets
+	Assets        embedded.EmbeddedAssets
 }

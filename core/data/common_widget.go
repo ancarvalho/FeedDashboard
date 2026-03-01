@@ -1,10 +1,10 @@
 package data
 
 import (
+	"FeedDashboard/models"
 	"context"
 	"database/sql"
 	"errors"
-	"FeedDashboard/models"
 	"fmt"
 	"time"
 )
@@ -24,18 +24,17 @@ func (s *Store) CreateWidgetConfig(ctx context.Context, config *models.WidgetCon
 
 func (s *Store) GetWidgetConfig(ctx context.Context, widgetID string) (*models.WidgetConfig, error) {
 	cfg := &models.WidgetConfig{}
-	var intervalSecs int64
 	query := `SELECT id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE id = ? `
 
 	err := s.db.QueryRowContext(ctx, query, widgetID).
-		Scan(&cfg.ID, &cfg.PageID, &cfg.Name, &cfg.Type, &cfg.ParentID, &cfg.WidgetOrder, &cfg.SpecificConfigID, &cfg.GridColumnSpan, &intervalSecs, &cfg.HideHeaderInViewMode, &cfg.CreatedAt, &cfg.UpdatedAt)
+		Scan(&cfg.ID, &cfg.PageID, &cfg.Name, &cfg.Type, &cfg.ParentID, &cfg.WidgetOrder, &cfg.SpecificConfigID, &cfg.GridColumnSpan, &cfg.UpdateInterval, &cfg.HideHeaderInViewMode, &cfg.CreatedAt, &cfg.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound
 		}
 		return nil, fmt.Errorf("GetWidgetConfig for ID %s: %w", widgetID, err)
 	}
-	cfg.UpdateInterval = models.Duration(time.Duration(intervalSecs) * time.Second)
+
 	return cfg, nil
 }
 
@@ -61,13 +60,11 @@ func (s *Store) GetWidgetConfigsByParentID(ctx context.Context, pageID string, p
 	var configs []*models.WidgetConfig
 	for rows.Next() {
 		cfg := &models.WidgetConfig{}
-		var intervalSecs int64
 		if err := rows.Scan(&cfg.ID, &cfg.Name, &cfg.Type, &cfg.PageID, &cfg.ParentID, &cfg.WidgetOrder,
-			&cfg.SpecificConfigID, &cfg.GridColumnSpan, &intervalSecs, &cfg.HideHeaderInViewMode,
+			&cfg.SpecificConfigID, &cfg.GridColumnSpan, &cfg.UpdateInterval, &cfg.HideHeaderInViewMode,
 			&cfg.CreatedAt, &cfg.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("GetWidgetConfigsByParentID scan: %w", err)
 		}
-		cfg.UpdateInterval = models.Duration(time.Duration(intervalSecs) * time.Second)
 		configs = append(configs, cfg)
 	}
 	return configs, rows.Err()
@@ -88,13 +85,13 @@ func (s *Store) GetWidgetConfigsByExistingParentID(ctx context.Context, parentID
 	var configs []*models.WidgetConfig
 	for rows.Next() {
 		cfg := &models.WidgetConfig{}
-		var intervalSecs int64
+
 		if err := rows.Scan(&cfg.ID, &cfg.Name, &cfg.Type, &cfg.PageID, &cfg.ParentID, &cfg.WidgetOrder,
-			&cfg.SpecificConfigID, &cfg.GridColumnSpan, &intervalSecs, &cfg.HideHeaderInViewMode,
+			&cfg.SpecificConfigID, &cfg.GridColumnSpan, &cfg.UpdateInterval, &cfg.HideHeaderInViewMode,
 			&cfg.CreatedAt, &cfg.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("GetWidgetConfigsByParentID scan: %w", err)
 		}
-		cfg.UpdateInterval = models.Duration(time.Duration(intervalSecs) * time.Second)
+
 		configs = append(configs, cfg)
 	}
 	return configs, rows.Err()
@@ -111,11 +108,9 @@ func (s *Store) GetWidgetConfigs(ctx context.Context) ([]*models.WidgetConfig, e
 	var configs []*models.WidgetConfig
 	for rows.Next() {
 		cfg := &models.WidgetConfig{}
-		var intervalSecs int64
-		if err := rows.Scan(&cfg.ID, &cfg.PageID, &cfg.Name, &cfg.Type, &cfg.ParentID, &cfg.WidgetOrder, &cfg.SpecificConfigID, &cfg.GridColumnSpan, &intervalSecs, &cfg.HideHeaderInViewMode, &cfg.CreatedAt, &cfg.UpdatedAt); err != nil {
+		if err := rows.Scan(&cfg.ID, &cfg.PageID, &cfg.Name, &cfg.Type, &cfg.ParentID, &cfg.WidgetOrder, &cfg.SpecificConfigID, &cfg.GridColumnSpan, &cfg.UpdateInterval, &cfg.HideHeaderInViewMode, &cfg.CreatedAt, &cfg.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("GetWidgetConfigs scan: %w", err)
 		}
-		cfg.UpdateInterval = models.Duration(time.Duration(intervalSecs) * time.Second)
 		configs = append(configs, cfg)
 	}
 	return configs, rows.Err()

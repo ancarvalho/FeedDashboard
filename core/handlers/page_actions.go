@@ -46,7 +46,7 @@ func (h *PageActionHandlers) CreatePage(w http.ResponseWriter, r *http.Request) 
 	}
 
 	newPage := &models.PageConfig{
-		ID:        models.NewID(),
+		ID:        utils.NewID(),
 		Name:      name,
 		IsDefault: false,
 	}

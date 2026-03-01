@@ -4,8 +4,6 @@ import (
 	"FeedDashboard/models"
 	"FeedDashboard/templates/icons"
 	"fmt"
-	"strconv"
-	"time"
 )
 
 templ AddWidgetTabsForm(pageID, parentID string, allMetas []models.WidgetServiceMeta, isDev bool) {
@@ -106,6 +104,7 @@ templ WidgetConfigForm(
 	existingSpecificData any,
 	allPages map[string]string,
 	initialParentOptions map[string]string,
+	widgetForm func(existingSpecificData any) templ.Component,
 ) {
 	<form
 		if httpMethod == "POST" {
@@ -194,7 +193,7 @@ templ WidgetConfigForm(
 			<fieldset class="form-fieldset">
 				<legend class="form-legend">Widget Specific Settings</legend>
 				<div class="form-stack">
-					@generated.RenderGeneratedForm(widgetType, existingSpecificData)
+					@widgetForm(existingSpecificData)
 				</div>
 			</fieldset>
 		</div>
@@ -263,9 +262,9 @@ func getIntValueStr(cfg *models.WidgetConfig, defaults map[string]interface{}, k
 	}
 
 	if divisor > 1 {
-		return strconv.Itoa(val / divisor)
+		return fmt.Sprintf("%d", (val / divisor))
 	}
-	return strconv.Itoa(val)
+	return fmt.Sprintf("%d", val)
 }
 
 func getBoolValue(cfg *models.WidgetConfig, defaults map[string]interface{}, key string, defaultIfNil bool) bool {

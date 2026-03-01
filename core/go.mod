@@ -9,8 +9,10 @@ require (
 
 require (
 	github.com/a-h/templ v0.3.1001
+	github.com/google/uuid v1.6.0
 	github.com/mattn/go-colorable v0.1.13 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
+	github.com/mattn/go-sqlite3 v1.14.34
 	golang.org/x/net v0.51.0
 	golang.org/x/sys v0.41.0 // indirect
 )
