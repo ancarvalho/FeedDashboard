@@ -123,7 +123,7 @@ func (h *WidgetActionHandlers) CreateWidget(w http.ResponseWriter, r *http.Reque
 	}
 
 	commonCfg, err := h.WidgetManager.AddWidget(
-		r.Context(), pageID, widgetType, parentID, name, gridColSpan, time.Duration(updateIntervalSecs)*time.Second, specificConfigFormData,
+		r.Context(), pageID, widgetType, parentID, name, uint8(gridColSpan), uint(updateIntervalSecs), specificConfigFormData,
 	)
 
 	if err != nil {
@@ -250,7 +250,7 @@ func (h *WidgetActionHandlers) UpdateWidget(w http.ResponseWriter, r *http.Reque
 	}
 
 	updatedCfg, err := h.WidgetManager.UpdateWidget(
-		r.Context(), widgetID, name, gridColSpan, time.Duration(updateIntervalSecs)*time.Second, &hideHeader, specificConfigFormData, newParentID, newPageID,
+		r.Context(), widgetID, name, uint8(gridColSpan), uint(updateIntervalSecs), &hideHeader, specificConfigFormData, newParentID, newPageID,
 	)
 
 	if err != nil {
@@ -424,7 +424,7 @@ func (h *WidgetActionHandlers) ReorderWidgets(w http.ResponseWriter, r *http.Req
 		}
 		newOrder++
 
-		err = h.WidgetManager.MoveWidget(r.Context(), newPageID, widgetID, newParentID, newOrder, orderedWidgetIDs)
+		err = h.WidgetManager.MoveWidget(r.Context(), newPageID, widgetID, newParentID, uint(newOrder), orderedWidgetIDs)
 		if err != nil {
 			h.Logger.Err(err).Msg("Failed to move widget")
 			http.Error(w, "Failed to move widget", http.StatusInternalServerError)

@@ -87,8 +87,8 @@ func (h *PageHandlers) DashboardPage(w http.ResponseWriter, r *http.Request) {
 		stylesheets = append(stylesheets, path)
 	}
 
-	unreadCount := h.WidgetManager.GetUnreadNotificationsCount()
-	base := layout.BaseLayout(requestedPage.Name, scripts, stylesheets, pageContent, allPages, requestedPage.ID, unreadCount)
+	unreadCount := h.WidgetManager.Notifications.GetUnreadCount()
+	base := layout.BaseLayout(requestedPage.Name, scripts, stylesheets, pageContent, allPages, requestedPage.ID, unreadCount, h.Assets.GetHashedPath)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err = base.Render(r.Context(), w); err != nil {
 		http.Error(w, "Failed to render page", http.StatusInternalServerError)

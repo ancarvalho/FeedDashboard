@@ -52,7 +52,7 @@ type WidgetManager struct {
 	eventChan     chan models.WidgetUpdateEvent
 	scheduler     *Scheduler
 	eventBus      *EventBus
-	notifications *NotificationManager
+	Notifications *NotificationManager
 	pauseTimer    *time.Timer
 	AssetResolver AssetResolver
 }
@@ -80,7 +80,7 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 		eventChan:     make(chan models.WidgetUpdateEvent, 100), // Buffered channel
 		scheduler:     sched,
 		eventBus:      eb,
-		notifications: nm,
+		Notifications: nm,
 		AssetResolver: assetResolver,
 	}
 
@@ -103,8 +103,8 @@ func (wm *WidgetManager) GetSystemStats() map[string]interface{} {
 	stats["active_widgets"] = activeCount
 	stats["goroutines"] = runtime.NumGoroutine()
 	stats["goroutine_breakdown"] = utils.GetGoroutineBreakdown()
-	stats["notifications_count"] = len(wm.notifications.GetAll())
-	stats["unread_notifications"] = wm.notifications.GetUnreadCount()
+	stats["notifications_count"] = len(wm.Notifications.GetAll())
+	stats["unread_notifications"] = wm.Notifications.GetUnreadCount()
 	stats["sse_connections"] = wm.broadcaster.GetConnectionCount()
 
 	return stats
@@ -162,7 +162,7 @@ func (wm *WidgetManager) Listen() {
 	// Subscribe to Notifications
 	wm.eventBus.Subscribe(models.TopicNotification, func(payload any) {
 		if n, ok := payload.(models.Notification); ok {
-			if added := wm.notifications.Add(n); added {
+			if added := wm.Notifications.Add(n); added {
 				// Broadcast the notification to all clients
 				utils.NewEventPayload().
 					AddCustomEvent("notification_received", n).
@@ -1134,4 +1134,15 @@ func (wm *WidgetManager) GetWidgetRecursiveAssets(ctx context.Context, widgetID 
 			wm.GetWidgetRecursiveAssets(ctx, child.ID, scripts, styles)
 		}
 	}
+}
+
+func (wm *WidgetManager) GetWidgetCurrentData(widgetID string) any {
+	wm.mu.RLock()
+	defer wm.mu.RUnlock()
+	state, exists := wm.activeWidgets[widgetID]
+	if !exists {
+		return nil
+	}
+
+	return state.GetData()
 }

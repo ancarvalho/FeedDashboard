@@ -17,7 +17,7 @@ func NewNotificationHandlers(cs *app.CommonServices) *NotificationHandlers {
 }
 
 func (h *NotificationHandlers) GetNotifications(w http.ResponseWriter, r *http.Request) {
-	notifs := h.WidgetManager.GetNotifications()
+	notifs := h.WidgetManager.Notifications.GetAll()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	partials.NotificationList(notifs).Render(r.Context(), w)
 }
@@ -25,22 +25,22 @@ func (h *NotificationHandlers) GetNotifications(w http.ResponseWriter, r *http.R
 func (h *NotificationHandlers) MarkAsRead(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	h.WidgetManager.MarkNotificationAsRead(id)
+	h.WidgetManager.Notifications.MarkAsRead(id)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *NotificationHandlers) MarkAllAsRead(w http.ResponseWriter, r *http.Request) {
-	h.WidgetManager.MarkAllNotificationsAsRead()
+	h.WidgetManager.Notifications.MarkAllAsRead()
 	h.GetNotifications(w, r)
 }
 
 func (h *NotificationHandlers) ClearAll(w http.ResponseWriter, r *http.Request) {
-	h.WidgetManager.ClearNotifications()
+	h.WidgetManager.Notifications.ClearAll()
 	h.GetNotifications(w, r)
 }
 
 func (h *NotificationHandlers) GetUnreadCount(w http.ResponseWriter, r *http.Request) {
-	count := h.WidgetManager.GetUnreadNotificationsCount()
+	count := h.WidgetManager.Notifications.GetUnreadCount()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	partials.NotificationToggle(count).Render(r.Context(), w)
 }
