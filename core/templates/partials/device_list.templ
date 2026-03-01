@@ -1,0 +1,132 @@
+package partials
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ DeviceListTable(clients []models.ClientInfo) {
+	<div id="device-list-container" class="device-list-wrapper">
+		if len(clients) == 0 {
+			<p class="empty-list-placeholder">No other devices connected</p>
+		}
+		<div id="device-list-cards">
+			for _, c := range clients {
+				<div class="device-item-card" data-device-row-id={ c.ID }>
+					<div class="device-item-main">
+						<div class="device-avatar">
+							@icons.Icon("devices", "icon-md")
+						</div>
+						<div class="device-item-info">
+							<div class="device-item-name">{ c.DeviceName }</div>
+							<div class="device-item-meta">
+								<span title="Client ID">ID: { c.ID }</span>
+							</div>
+						</div>
+						<div class="device-item-status">
+							if c.RemoteEnabled {
+								<span class="status-badge active">ONLINE</span>
+							} else {
+								<span class="status-badge paused">OFFLINE</span>
+							}
+						</div>
+					</div>
+					<div class="device-item-actions">
+						<div class="device-action-group">
+							<div class="device-action-label">GENERAL</div>
+							<div class="device-action-buttons">
+								<button 
+									class="btn btn-secondary btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "toast", "message": "Remote ping!"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+								>
+									@icons.Icon("bell", "icon-xs")
+									<span>Ping</span>
+								</button>
+								<button 
+									class="btn btn-secondary btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "page_focus"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+								>
+									@icons.Icon("external-link", "icon-xs")
+									<span>Focus</span>
+								</button>
+								<button 
+									class="btn btn-secondary btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "reload"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+									title="Reload remote device"
+								>
+									@icons.ArrowClockwise("icon-xs")
+								</button>
+							</div>
+						</div>
+
+						<div class="device-action-group">
+							<div class="device-action-label">PLAYER</div>
+							<div class="device-action-buttons">
+								<button 
+									class="btn btn-secondary btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "minimize_player"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+									title="Minimize remote player"
+								>
+									@icons.ChevronDown("icon-xs")
+								</button>
+								<button 
+									class="btn btn-secondary btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "maximize_player"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+									title="Maximize remote player"
+								>
+									@icons.Maximize("icon-xs")
+								</button>
+								<button 
+									class="btn btn-error-outline btn-xs"
+									hx-post={ fmt.Sprintf("/devices/%s/command", c.ID) }
+									hx-ext="json-enc"
+									hx-vals='{"action": "close_player"}'
+									hx-swap="none"
+									disabled?={ !c.RemoteEnabled }
+									title="Close remote player"
+								>
+									@icons.Close("icon-xs")
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+		<script>
+			(function() {
+				const currentDeviceId = localStorage.getItem('device_id');
+				if (currentDeviceId) {
+					const row = document.querySelector(`[data-device-row-id="${currentDeviceId}"]`);
+					if (row) row.remove();
+					
+					const cards = document.getElementById('device-list-cards');
+					if (cards && cards.children.length === 0) {
+						document.getElementById('device-list-container').innerHTML = '<p class="empty-list-placeholder">No other devices connected</p>';
+					}
+				}
+			})();
+		</script>
+	</div>
+}

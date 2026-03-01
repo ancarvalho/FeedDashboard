@@ -1,0 +1,191 @@
+package layout
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/components"
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/templates/partials"
+	"fmt"
+)
+
+templ BaseLayout(title string, widgetScripts, widgetStylesheets []string, content templ.Component, allPages []*models.PageConfig, currentPageID string, unreadNotificationsCount int, GetHashedPath func(string) string) {
+	<!DOCTYPE html>
+	<html lang="en" class="theme-light" data-theme="light">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+			<title>{ title } - Dashboard</title>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/htmx.js")) } integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/json-enc.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/sortable.min.js")) }></script>
+			<link rel="icon" type="image/svg+xml" href={ templ.SafeURL("/static/" + GetHashedPath("icons/logo.svg")) }/>
+			<link rel="manifest" href={ templ.SafeURL("/static/" + GetHashedPath("manifest.json")) }/>
+			<meta name="theme-color" content="#1E40AF"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+			<meta name="apple-mobile-web-app-title" content="Feed Dashboard"/>
+			<link rel="apple-touch-icon" href={ templ.SafeURL("/static/" + GetHashedPath("icons/logo.svg")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/theme.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/styles.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/widgets_form.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/mobile_ui.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/pages_management.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/collapsible_list.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/shortcuts.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/popover.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/toggle_helper.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/mini_player.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/system.css")) }/>
+			for _, path := range widgetStylesheets {
+				<link rel="stylesheet" href={ templ.SafeURL("/static/" + path) }/>
+			}
+			<script>
+			(() => {
+        const theme = localStorage.getItem("dashboard_theme") || "light";
+        const htmlEl = document.documentElement;
+        htmlEl.className = htmlEl.className.replace(/\btheme-\S+/g, "");
+        htmlEl.classList.add(`theme-${theme}`);
+        htmlEl.setAttribute("data-theme", theme);
+      })();
+      </script>
+		</head>
+		<body class="theme-light" data-theme="light">
+			<div id="focus-overlay" class="focus-overlay"></div>
+			<header class="page-header hidden-on-mobile">
+				<nav>
+					<div class="navbar-left">
+						<a href="/" class="navbar-brand"><img src={ templ.SafeURL("/static/" + GetHashedPath("icons/logo.svg")) }/> </a>
+						<div id="page-nav-container">
+							@partials.PageNav(allPages)
+						</div>
+					</div>
+					<div class="navbar-controls">
+						<div class=" editing-controls">
+							<button
+								id="add-root-widget-btn"
+								type="button"
+								class="btn btn-secondary btn-sm"
+								hx-get={ fmt.Sprintf("/widgets/add-form?page_id=%s", currentPageID) }
+								hx-target="#modal-content"
+								hx-swap="innerHTML"
+								data-modal-action="open"
+								data-modal-target="#mainModal"
+								title="Add Widget to Current Page"
+							>
+								@icons.Plus("icon")
+								<span>Widget</span>
+							</button>
+						</div>
+						<button
+							id="toggle-edit-mode-btn"
+							type="button"
+							class="btn btn-ghost-primary"
+							title="Toggle Edit Mode"
+						>
+							<span id="edit-mode-icon-wrapper">
+								<span class="icon-pencil">
+									@icons.PencilSquare("icon")
+								</span>
+								<span class="icon-close hidden">
+									@icons.Close("icon")
+								</span>
+							</span>
+							<span id="edit-mode-text">Edit</span>
+						</button>
+						<button id="sse-toggle-btn" type="button" class="btn btn-ghost-primary btn-sm" title="Connect to real-time updates">
+							<span id="sse-status-icon" class="sse-status-icon"></span>
+							<span id="sse-status-text" class="sr-only">Connect</span>
+						</button>
+						@partials.NotificationToggle(unreadNotificationsCount)
+						<div class="editing-controls custom-dropdown" data-custom-dropdown>
+							<button class="btn btn-ghost-primary btn-sm" data-dropdown-toggle title="Dashboard Actions">
+								@icons.Gear("icon")
+							</button>
+							<div class="custom-dropdown-panel hidden" data-dropdown-panel>
+								<ul>
+									<li>
+										<a href="/dashboard/export" class="custom-dropdown-item" download>
+											Export Dashboard
+										</a>
+									</li>
+									<li>
+										<button type="button" class="custom-dropdown-item" hx-get="/dashboard/import-form" hx-target="#modal-content" hx-swap="innerHTML" data-modal-action="open">
+											Import Dashboard
+										</button>
+									</li>
+									<li>
+										<button type="button" class="custom-dropdown-item" hx-get="/devices/config-form" hx-target="#modal-content" hx-swap="innerHTML" data-modal-action="open">
+											Device Configuration
+										</button>
+									</li>
+								</ul>
+							</div>
+						</div>
+						@components.ThemeSwitcherCustom()
+					</div>
+				</nav>
+			</header>
+			<main class="main-content" id="main-content">
+				<div id="sse-connection-point" sse-source="/events" class="hidden"></div>
+				@content
+			</main>
+			<div id="mobile-controls" class="mobile-controls">
+				<div id="mobile-main-menu" class="mobile-main-menu">
+					<div class="mobile-main-menu__content">
+						<div class="mobile-main-menu__pages">
+							@partials.PageNav(allPages)
+						</div>
+						<div class="mobile-main-menu__controls">
+							@partials.MobileControls()
+						</div>
+					</div>
+				</div>
+				<div id="mobile-bottom-bar" class="mobile-bottom-bar">
+					<button id="mobile-main-menu-toggler" type="button" class="mobile-bar-button menu-toggler">
+						@icons.ChevronDown("icon-lg")
+					</button>
+					<div id="mobile-widget-pager" class="mobile-widget-pager"></div>
+					<button id="toggle-edit-mode-btn-mobile" type="button" class="mobile-bar-button edit-toggler">
+						<span class="icon-pencil">
+							@icons.PencilSquare("icon")
+						</span>
+						<span class="icon-close hidden">
+							@icons.Close("icon")
+						</span>
+					</button>
+				</div>
+			</div>
+			<footer class="page-footer">
+				<div><p>Feed Dashboard &copy;</p></div>
+			</footer>
+			@components.ModalCustom()
+			@partials.MiniPlayer()
+			<div id="toast-container"></div>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/helpers.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/editMode.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/modal.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/dropdown.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/theme.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toast.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/ws.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/oob_swap.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/layout_changes.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/page_manager.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/mobile_ui.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/widget_ui.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/collapsible_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/time_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/shortcuts.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/time_dispatcher.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/form_tabs.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/popover.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toggle_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/modal_shortcuts.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/mini_player.js")) }></script>
+			for _, path := range widgetScripts {
+				<script src={ templ.SafeURL("/static/" + path) }></script>
+			}
+		</body>
+	</html>
+}

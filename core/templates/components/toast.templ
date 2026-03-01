@@ -1,0 +1,45 @@
+package components
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"time"
+)
+
+templ ToastMessage(id, messageType, message string) {
+	<div
+		id={ id }
+		class={ "toast-message", "toast-" + messageType }
+		role="alert"
+	>
+		<span class="toast-icon">
+			@ToastIconForType(messageType, "icon")
+		</span>
+		<span class="toast-body">{ message }</span>
+		<button
+			type="button"
+			class="toast-close-btn"
+			onclick="this.closest('.toast-message').remove()"
+		>
+			<span class="sr-only">Close</span>
+			@icons.Close("icon-sm")
+		</button>
+	</div>
+}
+
+templ ToastIconForType(messageType string, class string) {
+	switch messageType {
+		case "success":
+			@icons.CheckCircle(class)
+		case "error":
+			@icons.XOctagon(class)
+		case "warning":
+			@icons.ExclamationTriangle(class)
+		default:
+			@icons.InfoCircle(class)
+	}
+}
+
+templ TriggerToast(messageType, message string) {
+	@ToastMessage(fmt.Sprintf("toast-%d", time.Now().UnixNano()), messageType, message)
+}

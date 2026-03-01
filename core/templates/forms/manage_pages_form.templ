@@ -1,0 +1,110 @@
+package forms
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ ManagePagesForm(pages []*models.PageConfig) {
+	<div id="manage-pages-modal-content" class="full-height-form">
+		<div class="form-content-centered">
+			<form
+				hx-post="/pages"
+				hx-target="#manage-pages-list-container"
+				hx-swap="innerHTML"
+				class="form-stack"
+				_="on htmx:afterRequest reset() me"
+			>
+				<h4 class="form-title">Add New Page</h4>
+				<div class="form-grid form-grid-condensed">
+					<div class="form-group form-group-grow">
+						<label for="page_name" class="sr-only">Page Name</label>
+						<input type="text" name="page_name" id="page_name" required class="input-form input-sm" placeholder="e.g., Work, Personal"/>
+					</div>
+					<div class="form-group">
+						<button type="submit" class="btn btn-primary btn-sm">
+							@icons.Plus("icon-sm")
+							<span>Add Page</span>
+						</button>
+					</div>
+				</div>
+			</form>
+			<hr class="form-divider"/>
+			<div>
+				<h4 class="form-title">Existing Pages</h4>
+				<div id="manage-pages-list-container">
+					@ManagePagesList(pages)
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Close</button>
+		</div>
+	</div>
+}
+
+templ ManagePagesList(pages []*models.PageConfig) {
+	if len(pages) == 0 {
+		<p class="pages-empty-state">No pages exist. Add one above!</p>
+	} else {
+		<form
+			id="page-order-form"
+			hx-post="/pages/order"
+			hx-swap="none"
+			hx-trigger="reorder"
+		>
+			<ul class="manage-pages-list">
+				for _, page := range pages {
+					<li class="manage-page-item" data-page-id={ page.ID }>
+						<input type="hidden" name="orderedPageIds[]" value={ page.ID }/>
+						<div class="drag-handle">
+							@icons.GripVertical("icon")
+						</div>
+						<div class="manage-page-item__name-wrapper">
+							<input
+								type="text"
+								name="name"
+								value={ page.Name }
+								class="manage-page-item__input"
+								hx-put={ fmt.Sprintf("/pages/%s", page.ID) }
+								hx-swap="none"
+								form=""
+								hx-params="name"
+							/>
+						</div>
+						<div class="manage-page-item__controls">
+							if !page.IsDefault {
+								<button
+									type="button"
+									class="btn btn-ghost btn-xs"
+									title="Set as default page"
+									hx-post={ fmt.Sprintf("/pages/%s/set-default", page.ID) }
+									hx-target="#manage-pages-list-container"
+									hx-swap="innerHTML"
+								>
+									@icons.BookmarkStar("icon-sm")
+								</button>
+							} else {
+								<span class="default-page-badge" title="This is the default page">
+									@icons.BookmarkStarFilled("icon-sm")
+								</span>
+							}
+							if len(pages) > 1 {
+								<button
+									type="button"
+									class="btn btn-ghost btn-xs text-error"
+									title="Delete Page"
+									hx-delete={ fmt.Sprintf("/pages/%s", page.ID) }
+									hx-confirm={ fmt.Sprintf("Delete page '%s' and ALL its widgets? This cannot be undone.", page.Name) }
+								>
+									@icons.Trash("icon-sm")
+								</button>
+							}
+						</div>
+					</li>
+				}
+			</ul>
+		</form>
+	}
+}

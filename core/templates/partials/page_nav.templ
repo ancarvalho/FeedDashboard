@@ -1,0 +1,41 @@
+package partials
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ PageNav(pages []*models.PageConfig) {
+	<div class="page-nav">
+		<div class="page-nav-links">
+			for _, p := range pages {
+				@PageNavItem(p)
+			}
+		</div>
+		<div class="editing-controls page-nav-controls">
+			<button
+				id="manage-pages-btn"
+				class="btn btn-ghost-primary btn-sm"
+				title="Manage Pages"
+				hx-get="/pages/manage-form"
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+				data-modal-action="open"
+			>
+				@icons.Plus("icon")
+			</button>
+		</div>
+	</div>
+}
+
+templ PageNavItem(page *models.PageConfig) {
+	<a
+		href={ templ.URL("/page/" + page.ID) }
+		class="page-nav-item"
+		data-page-id={ page.ID }
+		data-is-default={ fmt.Sprintf("%t", page.IsDefault) }
+	>
+		{ page.Name }
+	</a>
+}

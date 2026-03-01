@@ -1,0 +1,83 @@
+package layout
+
+
+
+templ PreviewLayout(title string, scriptPaths, stylesheetPaths []string, content templ.Component, GetHashedPath func(string) string) {
+	<!DOCTYPE html>
+	<html lang="en" class="theme-light h-full" data-theme="light">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Widget Preview: { title }</title>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/htmx.js")) }></script>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/theme.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/styles.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/popover.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/toggle_helper.css")) }/>
+			for _, path := range stylesheetPaths {
+				<link rel="stylesheet" href={ templ.SafeURL("/static/" + path) }/>
+			}
+			<script>
+        function setInitialDarkMode() {
+          const theme = localStorage.getItem('dashboard_theme') || 'light';
+          const htmlEl = document.documentElement;
+          htmlEl.className = `theme-${theme}`;
+          htmlEl.setAttribute('data-theme', theme);
+          const isDark = ['dark', 'catppuccin-mocha', 'catppuccin-frappe', 'catppuccin-macchiato'].includes(theme);
+          if (isDark) {
+              htmlEl.classList.add('dark');
+          } else {
+              htmlEl.classList.remove('dark');
+          }
+        }
+        setInitialDarkMode();
+      </script>
+		</head>
+		<body class="preview-body">
+			<div class="preview-container">
+				<div class="preview-header">
+					<h1 class="preview-title">Widget Preview</h1>
+					<p class="preview-subtitle">Displaying the <strong>{ title }</strong> widget with default initial data.</p>
+					<div class="preview-controls">
+						<p>Toggle Edit Mode:</p>
+						<button id="toggle-edit-mode-btn-preview" class="btn btn-sm btn-secondary">Toggle Edit</button>
+						<a href="/" class="btn btn-sm btn-ghost">Back to Dashboard</a>
+					</div>
+				</div>
+				<div id="sse-connection-point" sse-source="/events" data-root-widget-id="preview-page" class="hidden"></div>
+				<div
+					class="zone-widgets-container-preview"
+					style="--zone-grid-columns: 1;"
+				>
+					@content
+				</div>
+				<div class="preview-info">
+					<p>This is a sandboxed preview. Edit controls are enabled for demonstration.</p>
+				</div>
+			</div>
+			<div id="toast-container"></div>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/helpers.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/editMode.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/theme.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toast.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/widget_ui.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/popover.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toggle_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/utc_to_local.js")) }></script>
+			for _, path := range scriptPaths {
+				<script src={ templ.SafeURL("/static/" + path) }></script>
+			}
+			<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('toggle-edit-mode-btn-preview');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    document.body.classList.toggle('editing-mode-active');
+                });
+            }
+            document.body.dispatchEvent(new CustomEvent('contentSwapped', { bubbles: true, detail: { target: document.body } }));
+        });
+     </script>
+		</body>
+	</html>
+}

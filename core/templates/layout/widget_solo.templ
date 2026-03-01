@@ -1,0 +1,89 @@
+package layout
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/components"
+	"FeedDashboard/templates/icons"
+)
+
+templ WidgetSoloLayout(widgetCfg *models.WidgetConfig, scriptPaths, stylesheetPaths map[string]bool, content templ.Component, GetHashedPath func(string) string) {
+	<!DOCTYPE html>
+	<html lang="en" class="theme-light h-full" data-theme="light">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Widget: { widgetCfg.Name }</title>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/htmx.js")) }></script>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/theme.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/styles.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/solo_widget.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/shortcuts.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/widgets_form.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/collapsible_list.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/popover.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/toggle_helper.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/mini_player.css")) }/>
+			for path, _  := range stylesheetPaths {
+				<link rel="stylesheet" href={ templ.SafeURL("/static/" + path) }/>
+			}
+			<script>
+        (() => {
+          const theme = localStorage.getItem('dashboard_theme') || 'light';
+          const htmlEl = document.documentElement;
+          htmlEl.className = `theme-${theme}`;
+          htmlEl.setAttribute('data-theme', theme);
+        })();
+      </script>
+		</head>
+		<body class="widget-solo-body">
+			<div class="solo-topbar-trigger"></div>
+			<header class="solo-topbar">
+				<div class="solo-topbar-left">
+					<a href="/" class="btn btn-ghost-primary btn-sm" title="Back to Dashboard">
+						@icons.ChevronLeft("icon-xs")
+					</a>
+					<span class="solo-topbar-title">{ widgetCfg.Name }</span>
+				</div>
+				<div class="solo-topbar-right">
+					<button
+						id="toggle-edit-mode-btn"
+						type="button"
+						class="btn btn-ghost-primary btn-sm"
+						title="Toggle Edit Mode"
+					>
+						<span class="icon-pencil">
+							@icons.PencilSquare("icon-xs")
+						</span>
+						<span class="icon-close hidden">
+							@icons.Close("icon-xs")
+						</span>
+						<span id="edit-mode-text" class="ml-1">Edit</span>
+					</button>
+				</div>
+			</header>
+			<main class="widget-solo-main">
+				<div id="sse-connection-point" sse-source="/events" data-root-widget-id={ widgetCfg.ID } class="hidden"></div>
+				<div class="widget-solo-container">
+					@content
+				</div>
+			</main>
+			@components.ModalCustom()
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/helpers.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/shortcuts.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/editMode.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/theme.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toast.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/ws.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/oob_swap.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/modal.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/popover.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/mini_player.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/elapsed_time_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/toggle_helper.js")) }></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/utc_to_local.js")) }></script>
+			for path, _ := range scriptPaths {
+				<script src={ templ.SafeURL("/static/" + path) }></script>
+			}
+		</body>
+	</html>
+}

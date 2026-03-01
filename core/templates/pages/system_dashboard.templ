@@ -1,0 +1,91 @@
+package pages
+
+import "fmt"
+
+templ SystemDashboard(stats map[string]interface{}, GetHashedPath func(string) string) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme="dark">
+		<head>
+			<meta charset="UTF-8"/>
+			<title>System Observability</title>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/theme.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/styles.css")) }/>
+			<link rel="stylesheet" href={ templ.SafeURL("/static/" + GetHashedPath("css/system.css")) }/>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/htmx.js")) } integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+			<script src={ templ.SafeURL("/static/" + GetHashedPath("js/lib/json-enc.js")) }></script>
+		</head>
+		<body style="background: var(--bg-primary); color: var(--text-primary);">
+			<div class="system-dashboard" hx-get="/system" hx-trigger="every 5s" hx-select=".system-dashboard" hx-swap="outerHTML">
+				<div class="system-header">
+					<h1>System Observability</h1>
+					<button class="btn btn-primary" hx-get="/system" hx-select="body" hx-target="body" hx-swap="outerHTML">Refresh Now</button>
+				</div>
+				<div class="stats-grid">
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["goroutines"]) }</div>
+						<div class="stat-label">Total Goroutines</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["worker_count"]) }</div>
+						<div class="stat-label">Scheduler Workers</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["queue_depth"]) }</div>
+						<div class="stat-label">Task Queue Depth</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["active_widgets"]) }</div>
+						<div class="stat-label">Active Widgets</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["bucket_count"]) }</div>
+						<div class="stat-label">Ticker Buckets</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{ fmt.Sprintf("%v", stats["sse_connections"]) }</div>
+						<div class="stat-label">SSE Connections</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">
+							if paused, ok := stats["scheduler_paused"].(bool); ok && paused {
+								<span class="status-badge paused">PAUSED</span>
+							} else {
+								<span class="status-badge active">ACTIVE</span>
+							}
+						</div>
+						<div class="stat-label">Scheduler State</div>
+					</div>
+				</div>
+				<div class="details-section">
+					<div class="details-header">Connected Devices</div>
+					<div id="device-list" hx-get="/devices" hx-trigger="load, every 10s">
+						<p class="text-muted">Loading devices...</p>
+					</div>
+				</div>
+				<div class="details-section">
+					<div class="details-header">Goroutine Inspection</div>
+					<table class="details-table">
+						<thead>
+							<tr>
+								<th>Function / Entry Point</th>
+								<th class="count-col">Count</th>
+							</tr>
+						</thead>
+						<tbody>
+							if breakdown, ok := stats["goroutine_breakdown"].(map[string]int); ok {
+								for fn, count := range breakdown {
+									<tr>
+										<td class="func-name">{ fn }</td>
+										<td class="count-col">{ fmt.Sprintf("%d", count) }</td>
+									</tr>
+								}
+							} else {
+								<tr><td colspan="2">No breakdown available</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</body>
+	</html>
+}

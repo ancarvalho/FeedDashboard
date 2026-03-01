@@ -1,0 +1,63 @@
+package components
+
+import "FeedDashboard/templates/icons"
+
+type Theme struct {
+	ID          string
+	DisplayName string
+	IsDark      bool
+}
+
+var availableThemes = []Theme{
+	{ID: "light", DisplayName: "Light", IsDark: false},
+	{ID: "dark", DisplayName: "Dark", IsDark: true},
+	{ID: "catppuccin-latte", DisplayName: "Catppuccin Latte", IsDark: false},
+	{ID: "catppuccin-frappe", DisplayName: "Catppuccin Frappe", IsDark: true},
+	{ID: "catppuccin-macchiato", DisplayName: "Catppuccin Macchiato", IsDark: true},
+	{ID: "catppuccin-mocha", DisplayName: "Catppuccin Mocha", IsDark: true},
+}
+
+templ ThemeSwitcherCustom() {
+	<div class="custom-dropdown" data-custom-dropdown>
+		<button
+			type="button"
+			id="theme-switcher-button"
+			class="btn btn-ghost-primary btn-sm"
+			data-dropdown-toggle
+			title="Change Theme"
+			aria-haspopup="true"
+			aria-expanded="false"
+		>
+			@icons.Palette("icon")
+			<span class="sr-only">Theme</span>
+			@icons.ChevronDown("icon-xs")
+		</button>
+		<div
+			class="custom-dropdown-panel hidden"
+			data-dropdown-panel
+			role="menu"
+			aria-orientation="vertical"
+			aria-labelledby="theme-switcher-button"
+		>
+			<ul>
+				for _, theme := range availableThemes {
+					<li>
+						<button
+							type="button"
+							role="menuitem"
+							class="custom-dropdown-item"
+							data-theme-id={ theme.ID }
+							onclick="handleThemeChange(this)"
+							data-dropdown-item
+						>
+							<span>{ theme.DisplayName }</span>
+							<span class={ "icon-check-active", templ.KV("hidden", theme.ID != "light") }>
+								@icons.Check("icon")
+							</span>
+						</button>
+					</li>
+				}
+			</ul>
+		</div>
+	</div>
+}

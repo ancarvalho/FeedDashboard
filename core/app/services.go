@@ -14,5 +14,3 @@ type CommonServices struct {
 	Logger        zerolog.Logger
 	assets        embedded.EmbeddedAssets
 }
-
-func NewCommonServices(store models.Store)

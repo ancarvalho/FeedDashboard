@@ -1,0 +1,67 @@
+package partials
+
+import (
+	"fmt"
+	"FeedDashboard/models"
+	"FeedDashboard/utils"
+	"time"
+)
+
+script redirectToSolo(id string) {
+	window.location.href = '/widgets/' + id + '/solo';
+}
+
+templ WidgetCrashedState(config *models.WidgetConfig, errMessage string, consecutiveFailures int, lastFailure time.Time) {
+	<div class="widget-crashed-state" id={ "widget-content-" + config.ID }>
+		<div class="crashed-container">
+			<div class="crashed-icon">
+				<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+					<line x1="12" y1="9" x2="12" y2="13"></line>
+					<line x1="12" y1="17" x2="12.01" y2="17"></line>
+				</svg>
+			</div>
+			<div class="crashed-content">
+				<h3 class="crashed-title">Widget Halted</h3>
+				<p class="crashed-message">{ errMessage }</p>
+				
+				<div class="crashed-diagnostics">
+					<div class="diagnostic-item">
+						<span class="diag-label">Widget Type:</span>
+						<span class="diag-value">{ config.Type }</span>
+					</div>
+					<div class="diagnostic-item">
+						<span class="diag-label">Failures:</span>
+						<span class="diag-value text-error">{ fmt.Sprint(consecutiveFailures) } consecutive</span>
+					</div>
+					<div class="diagnostic-item">
+						<span class="diag-label">Last failure:</span>
+						<span class="diag-value" data-utc-time={ fmt.Sprintf("%d", lastFailure.Unix()) }>{ utils.FormatTimeElapsedUnix(lastFailure.Unix()) }</span>
+					</div>
+				</div>
+
+				<div class="crashed-actions">
+					<button 
+						class="btn btn-error btn-sm crashed-restart-btn" 
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/reset_crash", config.ID) }
+						hx-target={ fmt.Sprintf("#widget-content-%s", config.ID) }
+						hx-swap="outerHTML"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M23 4v6h-6"></path>
+							<path d="M1 20v-6h6"></path>
+							<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+						</svg>
+						Try Again
+					</button>
+					<button 
+						class="btn btn-ghost btn-xs text-muted"
+						onclick={ redirectToSolo(config.ID) }
+					>
+						Debug Solo
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}

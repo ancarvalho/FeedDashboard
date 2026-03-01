@@ -1,0 +1,25 @@
+package partials
+
+import (
+	"FeedDashboard/templates/components"
+	"FeedDashboard/templates/icons"
+)
+
+templ MobileControls() {
+	<div class="add-widget-control editing-controls">
+		<button
+			id="add-root-widget-btn-mobile"
+			type="button"
+			class="btn btn-secondary"
+			hx-get="/widgets/add-form?parent_id="
+			hx-target="#modal-content"
+			hx-swap="innerHTML"
+			data-modal-action="open"
+			data-modal-target="#mainModal"
+		>
+			@icons.Plus("icon")
+			<span>Add Widget</span>
+		</button>
+		@components.ThemeSwitcherCustom()
+	</div>
+}

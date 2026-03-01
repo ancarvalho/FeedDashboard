@@ -1,7 +1,9 @@
 package core
 
 import (
+	"FeedDashboard/app"
 	"FeedDashboard/embedded"
+	"FeedDashboard/router"
 	"FeedDashboard/utils"
 	"context"
 	"flag"
@@ -18,6 +20,8 @@ func main() {
 
 	utils.InitializeLogger(logLevel)
 	manifest := embedded.InitAssets()
+	
+	router := router.Routes(&app.CommonServices{}, 9090);
 
 	appCtx, cancelApp := context.WithCancel(context.Background())
 	go func() {

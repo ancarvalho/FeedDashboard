@@ -1,0 +1,26 @@
+package components
+
+import "FeedDashboard/templates/icons"
+
+templ ModalCustom() {
+	<div
+		id="mainModal"
+		class="custom-modal hidden"
+		aria-labelledby="mainModal Label"
+		role="dialog"
+		aria-modal="true"
+	>
+		<div class="custom-modal-backdrop" aria-hidden="true" data-modal-action="close"></div>
+		<div class="custom-modal-panel">
+			<div class="custom-modal-header">
+				<h5 class="custom-modal-title" id="mainModal Label" data-role="modal-title"></h5>
+				<button type="button" class="custom-modal-close-btn" data-modal-action="close" aria-label="Close">
+					@icons.Close("icon")
+				</button>
+			</div>
+			<div class="custom-modal-body" id="modal-content">
+				<p>Loading content...</p>
+			</div>
+		</div>
+	</div>
+}

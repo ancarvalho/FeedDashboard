@@ -1,0 +1,42 @@
+package partials
+
+import "FeedDashboard/templates/icons"
+
+templ MiniPlayer() {
+	<div id="mini-player" class="mini-player-container">
+		<div class="mini-player-maximized-sensor"></div>
+		<div class="mini-player-header">
+			<div id="mini-player-title" class="mini-player-title">Video Player</div>
+			<div class="mini-player-controls">
+				<button class="mini-player-btn" data-player-action="lock" title="Lock Size">
+					<span class="icon-lock">
+						@icons.Lock("icon-xs")
+					</span>
+					<span class="icon-unlock hidden">
+						@icons.Unlock("icon-xs")
+					</span>
+				</button>
+				<button class="mini-player-btn" data-player-action="minimize" title="Minimize">
+					<span class="icon-minimize">
+						@icons.ChevronDown("icon-xs")
+					</span>
+					<span class="icon-restore hidden">
+						@icons.ChevronUp("icon-xs")
+					</span>
+				</button>
+				<button class="mini-player-btn" data-player-action="maximize" title="Maximize">
+					<span class="icon-maximize">
+						@icons.Maximize("icon-xs")
+					</span>
+					<span class="icon-restore hidden">
+						@icons.Minimize("icon-xs")
+					</span>
+				</button>
+				<button class="mini-player-btn" data-player-action="close" title="Close">
+					@icons.Close("icon-xs")
+				</button>
+			</div>
+		</div>
+		<div id="mini-player-body" class="mini-player-body"></div>
+	</div>
+}

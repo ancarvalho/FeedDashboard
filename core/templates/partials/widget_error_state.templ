@@ -1,0 +1,17 @@
+package partials
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+)
+
+templ WidgetErrorState(commonCfg *models.WidgetConfig, message string) {
+	<div id={ "widget-" + commonCfg.ID } class="widget-actual-content widget-error-content">
+		@icons.ExclamationTriangle("icon-lg")
+		<p class="widget-error-title">{ commonCfg.Name } (Error)</p>
+		<p class="widget-error-message">{ message }</p>
+		if commonCfg.Type != "" {
+			<p>Type: { commonCfg.Type }</p>
+		}
+	</div>
+}

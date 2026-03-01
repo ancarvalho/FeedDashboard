@@ -1,0 +1,78 @@
+package forms
+
+templ DeviceConfigForm() {
+	<div class="device-config-modal-content">
+		<form id="device-config-form" class="form-stack config-form-body" onsubmit="saveDeviceConfig(event)">
+			<fieldset class="form-fieldset">
+				<legend class="form-legend">Identity</legend>
+				<div class="form-group">
+					<label for="deviceName">Device Name</label>
+					<input type="text" id="deviceName" name="deviceName" class="input-form input-sm" placeholder="e.g. Living Room Tablet" required />
+					<p class="form-help-text">A friendly name to identify this device.</p>
+				</div>
+			</fieldset>
+
+			<fieldset class="form-fieldset">
+				<legend class="form-legend">Permissions</legend>
+				<div class="form-group-checkbox">
+					<input type="checkbox" id="remoteEnabled" name="remoteEnabled" class="checkbox-form checkbox-sm" value="true" />
+					<label for="remoteEnabled">Allow Remote Control</label>
+				</div>
+				<p class="form-help-text">If enabled, other devices can send commands to this device.</p>
+
+				<div class="form-group-checkbox config-form-body">
+					<input type="checkbox" id="controlOthersEnabled" name="controlOthersEnabled" class="checkbox-form checkbox-sm" value="true" />
+					<label for="controlOthersEnabled">Allow controlling other devices</label>
+				</div>
+				<p class="form-help-text">If enabled, you can send videos and streams to other remote-enabled devices.</p>
+			</fieldset>
+
+			<div class="modal-footer modal-footer-compact">
+				<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Cancel</button>
+				<button type="submit" class="btn btn-primary btn-sm">Save Configuration</button>
+			</div>
+		</form>
+	</div>
+
+	<script>
+		(function() {
+			const config = JSON.parse(localStorage.getItem('device_config') || '{}');
+			document.getElementById('deviceName').value = config.name || '';
+			document.getElementById('remoteEnabled').checked = config.remoteEnabled === true;
+			document.getElementById('controlOthersEnabled').checked = config.controlOthersEnabled === true;
+		})();
+
+		function saveDeviceConfig(e) {
+			e.preventDefault();
+			const name = document.getElementById('deviceName').value;
+			const remoteEnabled = document.getElementById('remoteEnabled').checked;
+			const controlOthersEnabled = document.getElementById('controlOthersEnabled').checked;
+			
+			const config = {
+				name: name,
+				remoteEnabled: remoteEnabled,
+				controlOthersEnabled: controlOthersEnabled,
+				id: localStorage.getItem('device_id') || crypto.randomUUID()
+			};
+			
+			localStorage.setItem('device_config', JSON.stringify(config));
+			localStorage.setItem('device_id', config.id);
+			
+			// Show success and close modal
+			if (window.showToast) {
+				window.showToast('Device configuration saved. Reconnecting SSE...', 'success');
+			}
+			
+			// Trigger SSE reconnection
+			if (window.disconnectFromSse && window.connectToSse) {
+				window.disconnectFromSse();
+				// Small delay to ensure close
+				setTimeout(() => window.connectToSse(), 500);
+			}
+
+			// Find and close modal
+			const modal = document.querySelector('[data-modal-action="close"]');
+			if (modal) modal.click();
+		}
+	</script>
+}

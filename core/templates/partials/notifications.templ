@@ -1,0 +1,106 @@
+package partials
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"strings"
+)
+
+templ NotificationList(notifications []models.Notification) {
+	<div id="notification-list" class="notification-list">
+		if len(notifications) == 0 {
+			<div class="notification-empty">
+				<p>No new notifications</p>
+			</div>
+		} else {
+			<div class="notification-header">
+				<h3>Notifications</h3>
+				<button 
+					type="button" 
+					class="btn btn-ghost-primary btn-sm"
+					hx-post="/notifications/mark-all-read"
+					hx-target="#notification-center-content"
+					hx-swap="innerHTML"
+				>
+					Mark all as read
+				</button>
+			</div>
+			<div class="notification-items">
+				for _, n := range notifications {
+					@NotificationItem(n)
+				}
+			</div>
+		}
+	</div>
+}
+
+templ NotificationItem(n models.Notification) {
+	<div 
+		id={ "notification-" + n.ID } 
+		class={ "notification-item", templ.KV("unread", !n.Read), n.Severity }
+		hx-post={ fmt.Sprintf("/notifications/%s/read", n.ID) }
+		hx-trigger="click"
+		hx-swap="none"
+	>
+		<div class="notification-icon">
+			if n.Icon != "" {
+				@icons.Icon(n.Icon, "icon")
+			} else {
+				@icons.Bell("icon")
+			}
+		</div>
+		<div class="notification-content">
+			<div class="notification-title">{ n.Title }</div>
+			<div class="notification-message">{ n.Message }</div>
+			<div class="notification-time" data-utc-time={ fmt.Sprintf("%d", n.Timestamp) } title={ utils.FormatTimeElapsedUnix(n.Timestamp) }>{ utils.FormatTimeElapsedUnix(n.Timestamp) }</div>
+		</div>
+		<div class="notification-actions">
+			if n.Link != "" {
+				if isVideoLink(n.Link) {
+					<button 
+						class="notification-link" 
+						data-video-link={ n.Link }
+						data-video-title={ n.Title }
+						onclick="openMiniPlayer()"
+						title="Play in Dashboard"
+					>
+						@icons.Icon("player-play", "icon-sm")
+					</button>
+				}
+				<a href={ templ.SafeURL(n.Link) } target="_blank" class="notification-link" onclick="event.stopPropagation()" title="Open in new tab">
+					@icons.ExternalLink("icon-sm")
+				</a>
+			}
+		</div>
+	</div>
+}
+
+func isVideoLink(link string) bool {
+	return strings.Contains(link, "youtube.com") || strings.Contains(link, "youtu.be")
+}
+
+templ NotificationToggle(unreadCount int) {
+	<div id="notification-toggle-container" class="notification-toggle-wrapper custom-dropdown" data-custom-dropdown>
+		<button 
+			id="notification-toggle-btn"
+			class="btn btn-ghost-primary btn-sm notification-toggle" 
+			data-dropdown-toggle
+			title="Notifications"
+			hx-get="/notifications"
+			hx-target="#notification-center-content"
+			hx-swap="innerHTML"
+		>
+			@icons.Bell("icon")
+			if unreadCount > 0 {
+				<span id="notification-badge" class="notification-badge">{ fmt.Sprint(unreadCount) }</span>
+			}
+		</button>
+		<div class="custom-dropdown-panel notification-dropdown hidden" data-dropdown-panel>
+			<div id="notification-center-content">
+				<div class="notification-loading"><div class="spinner"></div></div>
+			</div>
+		</div>
+	</div>
+}

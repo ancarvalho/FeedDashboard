@@ -1,0 +1,66 @@
+package forms
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ WidgetPreviewModal(pageID, parentID string, meta models.WidgetServiceMeta, content templ.Component) {
+	<div class="widget-preview-modal-content full-height-form">
+		<div class="preview-modal-header">
+			<div class="widget-type-icon-wrapper">
+				@icons.Icon(meta.IconName, "icon-lg")
+			</div>
+			<div class="widget-type-text">
+				<h5 class="widget-type-title">{ meta.DisplayName }</h5>
+				<p class="widget-type-description">{ meta.Description }</p>
+			</div>
+		</div>
+		<div class="form-content-centered">
+			<div class="preview-modal-body">
+				<div class="preview-modal-label">Static Preview (Default Data)</div>
+				<div class="preview-modal-widget-container">
+					<div
+						class={
+							"widget",
+							"widget-type-" + meta.TypeString,
+							templ.KV("layout-widget", meta.IsLayout),
+						}
+						style={ fmt.Sprintf("--widget-grid-span: %d;", meta.DefaultGridColSpan) }
+					>
+						<div class="widget-header">
+							<div class="widget-title-container">
+								<h3 class="widget-title">{ meta.DisplayName }</h3>
+							</div>
+						</div>
+						@content
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button
+				type="button"
+				class="btn btn-ghost btn-sm btn-back-position"
+				hx-get={ fmt.Sprintf("/widgets/add-form?page_id=%s&parent_id=%s", pageID, parentID) }
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+				title="Back to widget selection"
+			>
+				@icons.ChevronDown("icon-sm rotate-90")
+				<span>Back</span>
+			</button>
+			<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Cancel</button>
+			<button
+				type="button"
+				class="btn btn-primary btn-sm"
+				hx-get={ fmt.Sprintf("/widgets/configure-form?type=%s&page_id=%s&parent_id=%s", meta.TypeString, pageID, parentID) }
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+			>
+				<span>Create { meta.DisplayName }</span>
+			</button>
+		</div>
+	</div>
+}

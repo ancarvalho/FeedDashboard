@@ -1,0 +1,49 @@
+package pages
+
+import "FeedDashboard/models"
+
+templ Dashboard(allPages []*models.PageConfig, widgetsByPage map[string][]templ.Component, activePageID string) {
+	for _, page := range allPages {
+		<div
+			id={ "page-container-" + page.ID }
+			class={ "dashboard-page-container", templ.KV("active", page.ID == activePageID) }
+		>
+			<div
+				id={ "dashboard-root-container-" + page.ID }
+				class="widget-container dashboard-root-container"
+				data-page-id={ page.ID }
+				data-parent-widget-id=""
+			>
+				if widgets, ok := widgetsByPage[page.ID]; ok {
+					for _, widget := range widgets {
+						@widget
+					}
+				}
+			</div>
+			if len(widgetsByPage[page.ID]) == 0 {
+				<div class="empty-state">
+					<p class="empty-state-title">This page is empty.</p>
+					<p>Click "Edit" then "Add Widget" in the navbar to get started.</p>
+				</div>
+			}
+		</div>
+	}
+}
+
+templ EmptyDashboardPage(pageConfig *models.PageConfig) {
+	<div
+		id={ "page-container-" + pageConfig.ID }
+		class="dashboard-page-container"
+	>
+		<div
+			id={ "dashboard-root-container-" + pageConfig.ID }
+			class="widget-container dashboard-root-container"
+			data-page-id={ pageConfig.ID }
+			data-parent-widget-id=""
+		></div>
+		<div class="empty-state">
+			<p class="empty-state-title">This page is empty.</p>
+			<p>Click "Edit" then "Add Widget" in the navbar to get started.</p>
+		</div>
+	</div>
+}

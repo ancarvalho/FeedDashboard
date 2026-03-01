@@ -1,0 +1,33 @@
+package forms
+
+import "FeedDashboard/templates/icons"
+
+templ ImportDashboardForm() {
+	<form
+		hx-post="/dashboard/import"
+		hx-encoding="multipart/form-data"
+		hx-target="#modal-content"
+		hx-swap="innerHTML"
+		class="form-stack supports-quick-submit full-height-form"
+	>
+		<div class="form-content-centered">
+			<div>
+				<h4 class="form-title">Import Dashboard Configuration</h4>
+				<p class="form-help-text text-error font-semibold mt-2">
+					Warning: Importing a file will completely overwrite your current dashboard layout, pages, and widgets. This action cannot be undone.
+				</p>
+			</div>
+			<div class="form-group">
+				<label for="importFile">Dashboard JSON File</label>
+				<input type="file" name="importFile" id="importFile" class="input-form input-sm" accept=".json,application/json" required/>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Cancel</button>
+			<button type="submit" class="btn btn-error-outline btn-sm">
+				@icons.ExclamationTriangle("icon-sm")
+				Overwrite and Import
+			</button>
+		</div>
+	</form>
+}

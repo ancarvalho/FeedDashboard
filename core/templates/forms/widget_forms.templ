@@ -1,0 +1,281 @@
+package forms
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"strconv"
+	"time"
+)
+
+templ AddWidgetTabsForm(pageID, parentID string, allMetas []models.WidgetServiceMeta, isDev bool) {
+	{{
+	var standardWidgets []models.WidgetServiceMeta
+	var layoutWidgets []models.WidgetServiceMeta
+	for _, meta := range allMetas {
+		if meta.IsLayout {
+			layoutWidgets = append(layoutWidgets, meta)
+		} else {
+			standardWidgets = append(standardWidgets, meta)
+		}
+	}
+	}}
+	<div class="add-widget-modal">
+		<div class="tab-group" data-widget-id="add-widget-modal-tabs">
+			<div class="tab-list" role="tablist">
+				<button class="tab-item active" role="tab" data-tab-index="0">New Widget</button>
+				<button class="tab-item" role="tab" data-tab-index="1">Layout</button>
+				<button class="tab-item" role="tab" data-tab-index="2">Templates</button>
+			</div>
+			<div class="tab-panels">
+				<div class="tab-panel active" role="tabpanel" data-tab-index="0">
+					<div class="form-content-centered">
+						@SelectWidgetTypeSubForm(pageID, parentID, standardWidgets, isDev)
+					</div>
+				</div>
+				<div class="tab-panel" role="tabpanel" data-tab-index="1">
+					<div class="form-content-centered">
+						@SelectWidgetTypeSubForm(pageID, parentID, layoutWidgets, isDev)
+					</div>
+				</div>
+				<div class="tab-panel" role="tabpanel" data-tab-index="2">
+					<div class="form-content-centered">
+						<p class="text-centered">Widget templates are coming soon!</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+templ SelectWidgetTypeSubForm(pageID, parentID string, availableWidgets []models.WidgetServiceMeta, isDev bool) {
+	if len(availableWidgets) == 0 {
+		<p>No widgets of this type available.</p>
+	} else {
+		<div class="widget-type-list form-content-centered">
+			for _, meta := range availableWidgets {
+				<div class="widget-type-select-item-container">
+					<button
+						type="button"
+						class="widget-type-select-item"
+						hx-get={ fmt.Sprintf("/widgets/configure-form?type=%s&page_id=%s&parent_id=%s", meta.TypeString, pageID, parentID) }
+						hx-target="#modal-content"
+						hx-swap="innerHTML"
+					>
+						<div class="widget-type-icon-wrapper">
+							@icons.Icon(meta.IconName, "icon-lg")
+						</div>
+						<div class="widget-type-text">
+							<h5 class="widget-type-title">{ meta.DisplayName }</h5>
+							<p class="widget-type-description">{ meta.Description }</p>
+						</div>
+						<span class="widget-type-arrow">
+							@icons.ChevronDown("icon")
+						</span>
+					</button>
+					if !meta.IsLayout {
+						<button
+							type="button"
+							hx-get={ fmt.Sprintf("/widgets/preview/%s?page_id=%s&parent_id=%s", meta.TypeString, pageID, parentID) }
+							hx-target="#modal-content"
+							hx-swap="innerHTML"
+							class="widget-type-preview-link"
+							title="Preview this widget"
+						>
+							@icons.ExternalLink("icon-sm")
+							<span>Preview</span>
+						</button>
+					}
+				</div>
+			}
+		</div>
+	}
+}
+
+templ ParentOptions(options map[string]string, selectedID *string) {
+	<option value="root" selected?={ selectedID == nil }>Page Root</option>
+	for id, name := range options {
+		<option value={ id } selected?={ selectedID != nil && *selectedID == id }>{ name }</option>
+	}
+}
+
+templ WidgetConfigForm(
+	widgetType, pageIDStr, parentIDStr, httpMethod, formActionURL string,
+	existingCommonCfg *models.WidgetConfig,
+	commonDefaults map[string]interface{},
+	existingSpecificData any,
+	allPages map[string]string,
+	initialParentOptions map[string]string,
+) {
+	<form
+		if httpMethod == "POST" {
+			hx-post={ formActionURL }
+		} else {
+			hx-put={ formActionURL }
+		}
+		hx-target="#modal-content"
+		hx-swap="innerHTML"
+		class="form-stack supports-quick-submit full-height-form"
+	>
+		<input type="hidden" name="widget_type" value={ widgetType }/>
+		if existingCommonCfg != nil {
+			<input type="hidden" id="widget_id_for_options" name="widget_id" value={ existingCommonCfg.ID }/>
+		}
+		if httpMethod == "POST" {
+			<input type="hidden" name="page_id" value={ pageIDStr }/>
+			<input type="hidden" name="parent_id" value={ parentIDStr }/>
+		}
+		<div class="form-content-centered">
+			<fieldset class="form-fieldset">
+				<legend class="form-legend">Common Settings</legend>
+				<div class="form-stack">
+					<div class="form-group">
+						<label for="widget_name">Widget Name</label>
+						<input type="text" name="name" id="widget_name" value={ getStrValue(existingCommonCfg, commonDefaults, "name") } required class="input-form input-sm"/>
+					</div>
+					if httpMethod == "PUT" {
+						<div class="form-grid form-grid-2">
+							<div class="form-group">
+								<label for="page_id_select">Page</label>
+								<select
+									name="page_id"
+									id="page_id_select"
+									class="select-form select-sm"
+									hx-get="/widgets/parent-options"
+									hx-target="#parent_id_select"
+									hx-include="#widget_id_for_options"
+									hx-trigger="change"
+								>
+									for id, name := range allPages {
+										<option value={ id } selected?={ existingCommonCfg.PageID == id }>{ name }</option>
+									}
+								</select>
+							</div>
+							<div class="form-group">
+								<label for="parent_id_select">Parent Widget</label>
+								<select name="parent_id" id="parent_id_select" class="select-form select-sm">
+									@ParentOptions(initialParentOptions, existingCommonCfg.ParentID)
+								</select>
+							</div>
+						</div>
+					}
+					<div class="form-grid form-grid-2">
+						<div class="form-group">
+							<label for="grid_column_span">Column Span (1-5)</label>
+							<input
+								type="number"
+								name="grid_column_span"
+								id="grid_column_span"
+								value={ getIntValueStr(existingCommonCfg, commonDefaults, "grid_column_span", 1) }
+								min="1"
+								max="5"
+								class="input-form input-sm"
+							/>
+						</div>
+						<div class="form-group">
+							<label for="update_interval_minutes">Update Interval (minutes)</label>
+							<input
+								type="number"
+								name="update_interval_minutes"
+								id="update_interval_minutes"
+								value={ getIntValueStr(existingCommonCfg, commonDefaults, "update_interval_seconds", 60) }
+								min="0"
+								class="input-form input-sm"
+							/>
+							<p class="form-help-text">0 for manual updates only. Minimum 1 minute for automatic updates.</p>
+						</div>
+					</div>
+					<div class="form-group-checkbox">
+						<input type="checkbox" name="hide_header_in_view_mode" id="hide_header_in_view_mode" value="true" checked?={ getBoolValue(existingCommonCfg, commonDefaults, "hide_header_in_view_mode", true) } class="checkbox-form checkbox-sm"/>
+						<label for="hide_header_in_view_mode">Hide header when not in Edit Mode</label>
+					</div>
+				</div>
+			</fieldset>
+			<fieldset class="form-fieldset">
+				<legend class="form-legend">Widget Specific Settings</legend>
+				<div class="form-stack">
+					@generated.RenderGeneratedForm(widgetType, existingSpecificData)
+				</div>
+			</fieldset>
+		</div>
+		<div class="modal-footer">
+			if httpMethod == "POST" {
+				<button
+					type="button"
+					id="widget-config-back-btn"
+					class="btn btn-ghost btn-sm btn-back-position"
+					hx-get={ fmt.Sprintf("/widgets/add-form?page_id=%s&parent_id=%s", pageIDStr, parentIDStr) }
+					hx-target="#modal-content"
+					hx-swap="innerHTML"
+					title="Back to widget selection (Alt+B)"
+				>
+					Back
+				</button>
+			}
+			<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Cancel</button>
+			<button
+				type="submit"
+				class="btn btn-primary btn-sm btn-submit-with-loading"
+				hx-on:htmx:before-request="this.classList.add('btn-loading'); this.disabled = true;"
+			>
+				<span class="btn-text">
+					if httpMethod == "POST" {
+						Add Widget
+					} else {
+						Save Changes
+					}
+				</span>
+				<span class="spinner spinner-xs hidden"></span>
+			</button>
+		</div>
+	</form>
+}
+
+func getStrValue(cfg *models.WidgetConfig, defaults map[string]interface{}, key string) string {
+	if cfg != nil {
+		if key == "name" {
+			return cfg.Name
+		}
+	}
+	if val, ok := defaults[key].(string); ok {
+		return val
+	}
+	return ""
+}
+
+func getIntValueStr(cfg *models.WidgetConfig, defaults map[string]interface{}, key string, divisor uint) string {
+	var val uint
+	found := false
+	if cfg != nil {
+		switch key {
+		case "grid_column_span":
+			val = uint(cfg.GridColumnSpan)
+			found = true
+		case "update_interval_seconds":
+			val = cfg.UpdateInterval
+			found = true
+		}
+	}
+	if !found {
+		if dVal, ok := defaults[key].(uint); ok {
+			val = dVal
+		}
+	}
+
+	if divisor > 1 {
+		return strconv.Itoa(val / divisor)
+	}
+	return strconv.Itoa(val)
+}
+
+func getBoolValue(cfg *models.WidgetConfig, defaults map[string]interface{}, key string, defaultIfNil bool) bool {
+	if cfg != nil {
+		if key == "hide_header_in_view_mode" {
+			return cfg.HideHeaderInViewMode
+		}
+	}
+	if val, ok := defaults[key].(bool); ok {
+		return val
+	}
+	return defaultIfNil
+}

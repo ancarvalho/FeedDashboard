@@ -1,0 +1,162 @@
+package partials
+
+import (
+	"FeedDashboard/models"
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ WidgetChromeWithMeta(commonCfg *models.WidgetConfig, meta models.WidgetServiceMeta, content templ.Component, fetchError string, lastUpdatedTime int64) {
+	<div
+		class={
+			"widget",
+			"widget-type-" + commonCfg.Type,
+			templ.KV("layout-widget", meta.IsLayout),
+		}
+		id={ "widget-" + commonCfg.ID }
+		data-widget-type={ commonCfg.Type }
+		data-widget-id={ commonCfg.ID }
+		if lastUpdatedTime > 0 {
+			data-last-updated={ fmt.Sprintf("%d", lastUpdatedTime) }
+		}
+		style={ fmt.Sprintf("--widget-grid-span: %d;", commonCfg.GridColumnSpan) }
+	>
+		<div class={ "widget-header-wrapper", templ.KV("header-hidden-in-view", commonCfg.HideHeaderInViewMode) }>
+			@WidgetFrameHeaderWithMeta(commonCfg, meta, fetchError, lastUpdatedTime)
+		</div>
+		@content
+	</div>
+}
+
+templ WidgetFrameHeaderWithMeta(cfg *models.WidgetConfig, meta models.WidgetServiceMeta, fetchError string, lastUpdatedTime int64) {
+	<div class="widget-header">
+		<div class="widget-title-container">
+			<h3 class="widget-title" title={ cfg.Name }>{ cfg.Name }</h3>
+			if fetchError != "" {
+				<div class="widget-header-error" title={ fetchError }>
+					@icons.ExclamationTriangle("icon-sm text-error")
+				</div>
+			}
+		</div>
+		<div class="widget-controls">
+			<div class="view-mode-controls">
+				for _, action := range meta.CustomActions {
+					if action.ShowInView {
+						<button
+							type="button"
+							class={ "widget-control-btn", action.Class }
+							title={ action.Title }
+							hx-post={ fmt.Sprintf("/widgets/%s/interact/%s", cfg.ID, action.Action) }
+							if len(action.Params) > 0 {
+								hx-vals={ utils.ToJSON(action.Params) }
+							}
+							hx-swap="none"
+						>
+							@icons.Icon(action.Icon, "icon-xs")
+						</button>
+					}
+				}
+				if !meta.DisabledActionsMap["collapse"] {
+					<button
+						type="button"
+						class="widget-control-btn collapse-toggle"
+						title="Toggle Collapse"
+						data-widget-id={ cfg.ID }
+					>
+						<span class="icon-collapse">
+							@icons.ChevronUp("")
+						</span>
+						<span class="icon-expand hidden">
+							@icons.ChevronDown("")
+						</span>
+					</button>
+				}
+				if !meta.DisabledActionsMap["fullscreen"] {
+					<button
+						type="button"
+						class="widget-control-btn fullscreen-toggle"
+						title="Toggle Fullscreen"
+						data-widget-id={ cfg.ID }
+					>
+						<span class="icon-maximize">
+							@icons.Maximize("")
+						</span>
+						<span class="icon-minimize hidden">
+							@icons.Minimize("")
+						</span>
+					</button>
+				}
+				<a
+					href={ templ.SafeURL(fmt.Sprintf("/widget/%s", cfg.ID)) }
+					target="_blank"
+					class="widget-control-btn"
+					title="Open in new tab"
+				>
+					@icons.ExternalLink("icon")
+				</a>
+			</div>
+			<div class="editing-controls">
+				for _, action := range meta.CustomActions {
+					if action.ShowInEdit {
+						<button
+							type="button"
+							class={ "widget-control-btn", action.Class }
+							title={ action.Title }
+							hx-post={ fmt.Sprintf("/widgets/%s/interact/%s", cfg.ID, action.Action) }
+							if len(action.Params) > 0 {
+								hx-vals={ utils.ToJSON(action.Params) }
+							}
+							hx-swap="none"
+						>
+							@icons.Icon(action.Icon, "icon")
+						</button>
+					}
+				}
+				if !meta.DisabledActionsMap["refresh"] && cfg.UpdateInterval > 0 {
+					<button
+						type="button"
+						class="widget-control-btn"
+						title={ fmt.Sprintf("Force Update (Last: %s)", utils.FormatTimeElapsedUnix(lastUpdatedTime)) }
+						if lastUpdatedTime > 0 {
+							data-created-at={ fmt.Sprintf("%d", lastUpdatedTime) }
+							data-update-time-elapsed="30s"
+							data-title-format="Force Update (Last: %s)"
+						}
+						hx-post={ fmt.Sprintf("/widgets/%s/force-update", cfg.ID) }
+						hx-swap="none"
+					>
+						@icons.ArrowClockwise("icon")
+					</button>
+				}
+				if meta.IsLayout {
+					<button
+						type="button"
+						class="btn btn-ghost-primary btn-xs"
+						title={ fmt.Sprintf("Add Widget to %s", cfg.Name) }
+						hx-get={ fmt.Sprintf("/widgets/add-form?parent_id=%s", cfg.ID) }
+						hx-target="#modal-content"
+						hx-swap="innerHTML"
+						data-modal-action="open"
+						data-modal-target="#mainModal"
+					>
+						@icons.Plus("icon")
+					</button>
+				}
+				<button type="button" title="Drag to reorder" class="drag-handle">
+					@icons.GripVertical("icon")
+				</button>
+				if !meta.DisabledActionsMap["configure"] {
+					<button type="button" hx-get={ fmt.Sprintf("/widgets/%s/edit-form", cfg.ID) } hx-target="#modal-content" hx-swap="innerHTML" class="widget-control-btn" title="Configure Widget" data-modal-action="open" data-modal-target="#mainModal">
+						@icons.Gear("icon")
+					</button>
+				}
+				if !meta.DisabledActionsMap["delete"] {
+					<button type="button" hx-delete={ fmt.Sprintf("/widgets/%s", cfg.ID) } hx-confirm={ fmt.Sprintf("Delete widget '%s'?", cfg.Name) } hx-target="body" hx-swap="none" class="widget-control-btn widget-control-btn-delete" title="Delete Widget">
+						@icons.Trash("icon")
+					</button>
+				}
+			</div>
+		</div>
+	</div>
+}

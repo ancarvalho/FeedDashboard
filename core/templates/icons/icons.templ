@@ -1,0 +1,143 @@
+package icons
+
+import "fmt"
+
+templ Icon(name string, class ...string) {
+	{{
+		url, err := GetIconURL(name)
+		if err != nil {
+			url, _ = GetIconURL(fmt.Sprintf("tabler:%s", name))
+		}
+		fallbackURL, _ := GetIconURL("tabler:error-404")
+		onErrorScript := templ.ComponentScript{
+			Call: fmt.Sprintf(`this.onerror=null; this.src='%s'`, fallbackURL),
+		}
+	}}
+	<img
+		src={ templ.SafeURL(url) }
+		class={ templ.Classes(append([]string{"icon"}, class...)) }
+		alt=""
+		aria-hidden="true"
+		onerror={ onErrorScript }
+	/>
+}
+
+templ PencilSquare(class string) {
+	@Icon("tabler:pencil", class)
+}
+
+templ Palette(class string) {
+	@Icon("tabler:palette", class)
+}
+
+templ ChevronDown(class string) {
+	@Icon("tabler:chevron-down", class)
+}
+
+templ ChevronUp(class string) {
+	@Icon("tabler:chevron-up", class)
+}
+
+templ ChevronLeft(class string) {
+	@Icon("tabler:chevron-left", class)
+}
+
+templ Check(class string) {
+	@Icon("tabler:check", class)
+}
+
+templ Close(class string) {
+	@Icon("tabler:x", class)
+}
+
+templ GripVertical(class string) {
+	@Icon("tabler:grip-vertical", class)
+}
+
+templ GripHorizontal(class string) {
+	@Icon("tabler:grip-horizontal", class)
+}
+
+templ Gear(class string) {
+	@Icon("tabler:settings", class)
+}
+
+templ Trash(class string) {
+	@Icon("tabler:trash", class)
+}
+
+templ Plus(class string) {
+	@Icon("tabler:plus", class)
+}
+
+templ ColumnsGap(class string) {
+	@Icon("tabler:layout-columns", class)
+}
+
+templ SquareHalf(class string) {
+	@Icon("tabler:layout-align-center", class)
+}
+
+templ ArrowClockwise(class string) {
+	@Icon("tabler:reload", class)
+}
+
+templ Maximize(class string) {
+	@Icon("tabler:maximize", class)
+}
+
+templ ExternalLink(class string) {
+	@Icon("tabler:external-link", class)
+}
+
+templ Minimize(class string) {
+	@Icon("tabler:minimize", class)
+}
+
+templ Square(class string) {
+	@Icon("tabler:square", class)
+}
+
+templ BookmarkStar(class string) {
+	@Icon("tabler:star", "icon-sm")
+}
+
+templ BookmarkStarFilled(class string) {
+	@Icon("tabler-filled:star", "icon-sm")
+}
+
+templ Heart(class string) {
+	@Icon("tabler:heart", class)
+}
+
+templ HeartFilled(class string) {
+	@Icon("tabler-filled:heart", class)
+}
+
+templ Bell(class string) {
+	@Icon("tabler:bell", class)
+}
+
+templ InfoCircle(class string) {
+	@Icon("tabler:info-circle", class)
+}
+
+templ CheckCircle(class string) {
+	@Icon("tabler:circle-check", class)
+}
+
+templ ExclamationTriangle(class string) {
+	@Icon("tabler:alert-triangle", class)
+}
+
+templ XOctagon(class string) {
+	@Icon("tabler:alert-octagon", class)
+}
+
+templ Lock(class string) {
+	@Icon("tabler:lock", class)
+}
+
+templ Unlock(class string) {
+	@Icon("tabler:lock-open", class)
+}
