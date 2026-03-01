@@ -512,7 +512,7 @@ func (h *WidgetActionHandlers) RenderSingleWidgetPage(w http.ResponseWriter, r *
 	h.WidgetManager.GetWidgetRecursiveAssets(r.Context(), widgetID,  scripts, styles)
 
 
-	soloPage := layout.WidgetSoloLayout(widgetCfg, scripts, styles, renderedWidget)
+	soloPage := layout.WidgetSoloLayout(widgetCfg, scripts, styles, renderedWidget, h.Assets.GetHashedPath)
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	err = soloPage.Render(r.Context(), w)

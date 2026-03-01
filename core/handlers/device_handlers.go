@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"FeedDashboard/app"
+	"FeedDashboard/templates/forms"
+	"FeedDashboard/templates/partials"
 	"FeedDashboard/utils"
 	"encoding/json"
 
@@ -25,7 +27,7 @@ func (h *DeviceHandlers) GetDeviceConfigForm(w http.ResponseWriter, r *http.Requ
 
 func (h *DeviceHandlers) ListDevices(w http.ResponseWriter, r *http.Request) {
 	clients := h.Broadcaster.GetClients()
-	
+
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		partials.DeviceListTable(clients).Render(r.Context(), w)

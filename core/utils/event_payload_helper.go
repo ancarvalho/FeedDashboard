@@ -58,7 +58,7 @@ func (e *EventPayload) AddRemoveElementEvent(pageID, target string) *EventPayloa
 	return e
 }
 
-func (e *EventPayload) AddWidgetMovedEvent(oldPageID, newPageID, widgetID string, newParentID *string, newOrder int) *EventPayload {
+func (e *EventPayload) AddWidgetMovedEvent(oldPageID, newPageID, widgetID string, newParentID *string, newOrder uint) *EventPayload {
 	var parentSelector string
 	if newParentID != nil {
 		parentSelector = "#widget-content-" + *newParentID

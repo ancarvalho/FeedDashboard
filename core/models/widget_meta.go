@@ -14,7 +14,7 @@ type WidgetCustomAction struct {
 	Class        string
 	ShowInView   bool
 	ShowInEdit   bool
-	DisplayOrder int
+	DisplayOrder uint
 }
 
 type WidgetServiceMeta struct {
@@ -26,7 +26,7 @@ type WidgetServiceMeta struct {
 	ConfigFieldsFn        func(currentData_any any) []FormField
 	InitialDataFn         func() any
 	DefaultUpdateInterval time.Duration
-	DefaultGridColSpan    int
+	DefaultGridColSpan    uint8
 	IconName              string
 	ScriptPath            string `json:"script_path,omitempty"`
 	StylesheetPath        string `json:"stylesheet_path,omitempty"`

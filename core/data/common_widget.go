@@ -164,7 +164,7 @@ func (s *Store) UpdateWidgetParentAndOrder(ctx context.Context, widgetID, pageID
 
 	updatedAt := time.Now().Unix()
 	for i, currentWidgetID := range orderedWidgetIDs {
-		order := i + maxOrder + 1
+		order := maxOrder + uint(i) + 1
 		if _, err := stmt.ExecContext(ctx, order, updatedAt, newParentID, pageID, currentWidgetID); err != nil {
 			return fmt.Errorf("UpdateWidgetParentAndOrder: failed to update order for widget %s: %w", currentWidgetID, err)
 		}
@@ -192,7 +192,7 @@ func (s *Store) UpdateWidgetOrdersForParent(ctx context.Context, pageID string, 
 
 	updatedAt := time.Now().Unix()
 	for i, widgetID := range orderedWidgetIDs {
-		order := i + maxOrder + 1
+		order := maxOrder + uint(i) + 1
 		if _, err := stmt.ExecContext(ctx, order, updatedAt, widgetID); err != nil {
 			return fmt.Errorf("UpdateWidgetOrdersForParent: failed to update order for widget %s: %w", widgetID, err)
 		}
@@ -200,7 +200,7 @@ func (s *Store) UpdateWidgetOrdersForParent(ctx context.Context, pageID string, 
 	return tx.Commit()
 }
 
-func (s *Store) GetMaxWidgetOrderForParent(ctx context.Context, pageID string, parentID *string) (int, error) {
+func (s *Store) GetMaxWidgetOrderForParent(ctx context.Context, pageID string, parentID *string) (uint, error) {
 	var maxOrder sql.NullInt64
 	var query string
 	var err error
@@ -222,10 +222,10 @@ func (s *Store) GetMaxWidgetOrderForParent(ctx context.Context, pageID string, p
 	if !maxOrder.Valid {
 		return 0, nil
 	}
-	return int(maxOrder.Int64), nil
+	return uint(maxOrder.Int64), nil
 }
 
-func (s *Store) MoveWidget(ctx context.Context, pageID string, widgetID string, newParentID *string, newOrder int) error {
+func (s *Store) MoveWidget(ctx context.Context, pageID string, widgetID string, newParentID *string, newOrder uint) error {
 	stmt, err := s.db.PrepareContext(ctx, "UPDATE widgets SET widget_order = ?, updated_at = ?, parent_id = ?, page_id = ? WHERE id = ?")
 	if err != nil {
 		return fmt.Errorf("MoveWidget: failed to prepare statement: %w", err)

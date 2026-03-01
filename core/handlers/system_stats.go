@@ -22,7 +22,7 @@ func (h *SystemHandlers) SystemDashboard(w http.ResponseWriter, r *http.Request)
 		stats["sse_connections"] = hub.GetConnectionCount()
 	}
 
-	if err := pages.SystemDashboard(stats).Render(r.Context(), w); err != nil {
+	if err := pages.SystemDashboard(stats, h.Assets.GetHashedPath).Render(r.Context(), w); err != nil {
 		h.Logger.Err(err).Msg("Failed to render system dashboard")
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}

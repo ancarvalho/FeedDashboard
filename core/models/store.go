@@ -35,10 +35,10 @@ type Store interface {
 	DeleteWidgetConfig(ctx context.Context, widgetID string) error
 	UpdateWidgetParentAndOrder(ctx context.Context, widgetID string, newPageID string, newParentID *string, orderedWidgetIDs []string) error
 	UpdateWidgetOrdersForParent(ctx context.Context, pageID string, parentID *string, orderedWidgetIDs []string) error
-	GetMaxWidgetOrderForParent(ctx context.Context, pageID string, parentID *string) (int, error)
+	GetMaxWidgetOrderForParent(ctx context.Context, pageID string, parentID *string) (uint, error)
 	DeleteSpecificWidgetData(ctx context.Context, widgetType string, specificDataID string) error
 	GetWidgetLastFetchedAt(ctx context.Context, widgetType string, specificDataID string) (int64, error)
-	MoveWidget(ctx context.Context, pageID string, widgetID string, newParentID *string, newOrder int) error
+	MoveWidget(ctx context.Context, pageID string, widgetID string, newParentID *string, newOrder uint) error
 	
 	// Import/Exoport
 	GetAllDashboardData(ctx context.Context) (*DashboardExport, error)
