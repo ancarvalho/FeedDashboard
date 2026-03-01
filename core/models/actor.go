@@ -95,4 +95,6 @@ type WidgetActor interface {
 
 	// IsRunning returns true if the actor loop is active.
 	IsRunning() bool
+		
+	WidgetFormFields(data any) templ.Component
 }

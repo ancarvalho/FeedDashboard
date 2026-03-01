@@ -1146,3 +1146,15 @@ func (wm *WidgetManager) GetWidgetCurrentData(widgetID string) any {
 
 	return state.GetData()
 }
+
+
+func (wm *WidgetManager) GetWidgetFormField(widgetID string) templ.Component {
+	wm.mu.RLock()
+	defer wm.mu.RUnlock()
+	state, exists := wm.activeWidgets[widgetID]
+	if !exists {
+		return nil
+	}
+
+	return state.WidgetFormFields(state.GetData())
+}

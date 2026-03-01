@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"errors"
 	"FeedDashboard/app"
 	"FeedDashboard/data"
 	"FeedDashboard/models"
@@ -9,6 +8,7 @@ import (
 	"FeedDashboard/templates/layout"
 	"FeedDashboard/templates/partials"
 	"FeedDashboard/utils"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -77,7 +77,6 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 		return
 	}
 
-	initialSpecificData := meta.InitialDataFn()
 	commonDefaults := map[string]interface{}{
 		"name":                    meta.DisplayName,
 		"grid_column_span":        meta.DefaultGridColSpan,
@@ -86,7 +85,7 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 
 	utils.SendOpenModal(w, fmt.Sprintf("Configure New %s Widget", meta.DisplayName))
 	forms.
-		WidgetConfigForm(widgetType, pageIDStr, parentIDStr, "POST", "/widgets", nil, commonDefaults, initialSpecificData, nil, nil).
+		WidgetConfigForm(widgetType, pageIDStr, parentIDStr, "POST", "/widgets", nil, commonDefaults, nil, nil, meta.ServiceFactory().WidgetFormFields(nil)).
 		Render(r.Context(), w)
 }
 
@@ -206,14 +205,11 @@ func (h *WidgetActionHandlers) GetEditWidgetForm(w http.ResponseWriter, r *http.
 		"update_interval_seconds": int(time.Duration(commonCfg.UpdateInterval).Seconds()),
 	}
 
-	var currentSpecificData any
-	currentSpecificData = h.WidgetManager.GetWidgetCurrentData(widgetID)
-
 	utils.SendOpenModal(w, fmt.Sprintf("Edit %s", commonCfg.Name))
 	forms.
 		WidgetConfigForm(
 			commonCfg.Type, "", "", "PUT", fmt.Sprintf("/widgets/%s", widgetID),
-			commonCfg, commonDefaults, currentSpecificData, pageOptions, parentOptions,
+			commonCfg, commonDefaults, pageOptions, parentOptions, h.WidgetManager.GetWidgetFormField(widgetID),
 		).
 		Render(r.Context(), w)
 }
@@ -360,19 +356,19 @@ func (h *WidgetActionHandlers) WidgetPreviewPage(w http.ResponseWriter, r *http.
 	content, err := os.ReadFile(staticPath)
 	if err != nil {
 		h.Logger.Warn().Str("widget_type", widgetType).Err(err).Msg("Static preview not found, attempt dynamic render for partial")
-		
+
 		// Fallback: Dynamic render of core content if static file is missing
 		serviceInstance := meta.ServiceFactory()
 		var childWidgets []templ.Component
 		if meta.IsLayout {
 			childWidgets = []templ.Component{}
 		}
-		
+
 		coreContent, err := serviceInstance.Render(r.Context(), meta.InitialDataFn(), childWidgets)
 		if err != nil {
 			coreContent = partials.WidgetErrorState(nil, "Preview not available.")
 		}
-		
+
 		previewModal := forms.WidgetPreviewModal(pageID, parentID, meta, coreContent)
 		_ = previewModal.Render(r.Context(), w)
 		return
@@ -509,8 +505,7 @@ func (h *WidgetActionHandlers) RenderSingleWidgetPage(w http.ResponseWriter, r *
 	}
 
 	var scripts, styles = make(map[string]bool, 0), make(map[string]bool, 0)
-	h.WidgetManager.GetWidgetRecursiveAssets(r.Context(), widgetID,  scripts, styles)
-
+	h.WidgetManager.GetWidgetRecursiveAssets(r.Context(), widgetID, scripts, styles)
 
 	soloPage := layout.WidgetSoloLayout(widgetCfg, scripts, styles, renderedWidget, h.Assets.GetHashedPath)
 

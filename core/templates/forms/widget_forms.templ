@@ -101,10 +101,9 @@ templ WidgetConfigForm(
 	widgetType, pageIDStr, parentIDStr, httpMethod, formActionURL string,
 	existingCommonCfg *models.WidgetConfig,
 	commonDefaults map[string]interface{},
-	existingSpecificData any,
 	allPages map[string]string,
 	initialParentOptions map[string]string,
-	widgetForm func(existingSpecificData any) templ.Component,
+	widgetForm templ.Component,
 ) {
 	<form
 		if httpMethod == "POST" {
@@ -193,7 +192,7 @@ templ WidgetConfigForm(
 			<fieldset class="form-fieldset">
 				<legend class="form-legend">Widget Specific Settings</legend>
 				<div class="form-stack">
-					@widgetForm(existingSpecificData)
+					@widgetForm
 				</div>
 			</fieldset>
 		</div>
