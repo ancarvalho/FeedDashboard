@@ -26,7 +26,7 @@ var BasketballMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &BasketballService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Minute,
+	DefaultUpdateInterval: 1 ,
 	DefaultGridColSpan:    1,
 	IconName:              "ball-basketball",
 	ScriptPath:            "basketball/basketball.js",

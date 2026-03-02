@@ -27,7 +27,7 @@ var SoccerMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &SoccerService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 2 * time.Minute,
+	DefaultUpdateInterval: 2 ,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-dribbble",
 	ScriptPath:            "soccer/soccer.js",

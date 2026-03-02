@@ -26,7 +26,7 @@ var ChangeDetectionMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &ChangeDetectionService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    2,
 	ScriptPath:            "changedetection/change_detection.js",
 	StylesheetPath:        "changedetection/change_detection.css",

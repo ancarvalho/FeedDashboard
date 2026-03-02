@@ -27,7 +27,7 @@ var CsMatchesMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &CsMatchesService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 15 * time.Minute,
+	DefaultUpdateInterval: 15 ,
 	DefaultGridColSpan:    1,
 	IconName:              "tabler:crosshair",
 	StylesheetPath:        "cs-matches/cs-matches.css",

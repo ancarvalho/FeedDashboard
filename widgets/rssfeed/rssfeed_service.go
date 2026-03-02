@@ -27,7 +27,7 @@ var RssFeedMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &RssFeedService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 30 * time.Minute,
+	DefaultUpdateInterval: 30 ,
 	DefaultGridColSpan:    1,
 	IconName:              "tabler:rss",
 	StylesheetPath:        "rssfeed/rssfeed.css",

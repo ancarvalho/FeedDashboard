@@ -21,7 +21,7 @@ var RedditMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &RedditService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 30 * time.Minute,
+	DefaultUpdateInterval: 30 ,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-reddit",
 	StylesheetPath:        "reddit/reddit.css",

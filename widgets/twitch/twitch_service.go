@@ -24,7 +24,7 @@ var TwitchMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &TwitchService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-twitch",
 	StylesheetPath:        "twitch/twitch.css",
@@ -70,7 +70,9 @@ func (s *TwitchService) ApplySpecificConfig(ctx context.Context, formData map[st
 	return s.Data.Save(ctx, s.Store, s.Config.SpecificConfigID)
 }
 
-func (s *TwitchService) ForceRefresh(ctx context.Context) (time.Duration, error) { return s.refresh(ctx) }
+func (s *TwitchService) ForceRefresh(ctx context.Context) (time.Duration, error) {
+	return s.refresh(ctx)
+}
 
 func (s *TwitchService) refresh(ctx context.Context) (time.Duration, error) {
 	s.Logger.Debug().Msg("Fetching new Twitch data")

@@ -26,7 +26,7 @@ var ServerStatsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &ServerStatsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Minute,
+	DefaultUpdateInterval: 1 ,
 	DefaultGridColSpan:    1,
 	IconName:              "device-desktop-analytics",
 	StylesheetPath:        "serverstats/serverstats.css",

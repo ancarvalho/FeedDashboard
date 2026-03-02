@@ -88,7 +88,7 @@ var ExternalContentMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &ExternalContentService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 30 * time.Minute,
+	DefaultUpdateInterval: 30 ,
 	DefaultGridColSpan:    2,
 	IconName:              "link",
 	StylesheetPath:        "externalcontent/externalcontent.css",

@@ -31,7 +31,7 @@ var MonitorMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &MonitorService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 5 * time.Minute,
+	DefaultUpdateInterval: 5 ,
 	DefaultGridColSpan:    1,
 	IconName:              "activity",
 	StylesheetPath:        "monitor/monitor.css",

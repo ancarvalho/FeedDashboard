@@ -30,7 +30,7 @@ var MarketsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &MarketsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         func() any { return getInitialData() },
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "chart-line",
 	StylesheetPath:        "markets/markets.css",

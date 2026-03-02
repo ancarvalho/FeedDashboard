@@ -78,10 +78,11 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 	}
 
 	widgetFormFields := meta.ServiceFactory().WidgetFormFields(nil)
+
 	commonDefaults := map[string]interface{}{
 		"name":                    meta.DisplayName,
 		"grid_column_span":        meta.DefaultGridColSpan,
-		"update_interval_seconds": int(meta.DefaultUpdateInterval.Seconds()),
+		"update_interval_seconds": meta.DefaultUpdateInterval,
 	}
 
 	utils.SendOpenModal(w, fmt.Sprintf("Configure New %s Widget", meta.DisplayName))

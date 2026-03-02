@@ -21,7 +21,7 @@ var RepositoryMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &RepositoryService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-git",
 	StylesheetPath:        "repository/repository.css",
@@ -94,9 +94,9 @@ func (s *RepositoryService) refresh(ctx context.Context) (time.Duration, error) 
 
 func getInitialData() any {
 	return RepositoryData{
-		PullRequestsLimit: 3,
-		IssuesLimit:       3,
-		CommitsLimit:      5,
+		PullRequestsLimit:    3,
+		IssuesLimit:          3,
+		CommitsLimit:         5,
 		RepositoryIdentifier: "github:bitcoin/bitcoin",
 	}
 }

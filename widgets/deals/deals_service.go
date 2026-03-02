@@ -27,7 +27,7 @@ var DealsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &DealsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 15 * time.Minute,
+	DefaultUpdateInterval: 15 ,
 	DefaultGridColSpan:    2,
 	IconName:              "tag",
 	ScriptPath:            "deals/deals.js",

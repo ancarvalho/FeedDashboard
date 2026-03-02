@@ -21,7 +21,7 @@ var DockerMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &DockerService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Minute,
+	DefaultUpdateInterval: 1 ,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-docker",
 	StylesheetPath:        "docker/docker.css",

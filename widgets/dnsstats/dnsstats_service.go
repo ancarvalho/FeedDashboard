@@ -21,7 +21,7 @@ var DnsStatsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &DnsStatsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 5 * time.Minute,
+	DefaultUpdateInterval: 5 ,
 	DefaultGridColSpan:    2,
 	IconName:              "world-www",
 	StylesheetPath:        "dnsstats/dnsstats.css",

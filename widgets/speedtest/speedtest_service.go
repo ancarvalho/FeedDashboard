@@ -25,7 +25,7 @@ var SpeedTestMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &SpeedTestService{} },
 	ConfigFieldsFn:        func(any) []models.FormField { return nil },
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "brand-speedtest",
 	StylesheetPath:        "speedtest/speedtest.css",

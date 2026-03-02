@@ -30,7 +30,7 @@ var SteamSpecialsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &SteamSpecialsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 4 * time.Hour,
+	DefaultUpdateInterval: 4 *60,
 	DefaultGridColSpan:    2,
 	IconName:              "brand-steam",
 	StylesheetPath:        "steamspecials/steam_specials.css",
@@ -77,7 +77,9 @@ func (s *SteamSpecialsService) Render(ctx context.Context, data_any any, _ []tem
 	return SteamSpecialsWidgetTemplate(s.Config.ID, renderData), nil
 }
 
-func (s *SteamSpecialsService) ForceRefresh(ctx context.Context) (time.Duration, error) { return s.refresh(ctx) }
+func (s *SteamSpecialsService) ForceRefresh(ctx context.Context) (time.Duration, error) {
+	return s.refresh(ctx)
+}
 
 func (s *SteamSpecialsService) refresh(ctx context.Context) (time.Duration, error) {
 	fetchedData, err := fetchSteamSpecials(ctx, s.Data.CountryCode)

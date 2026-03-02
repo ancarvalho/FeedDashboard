@@ -21,7 +21,7 @@ var EpicGamesMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &EpicGamesService{} },
 	ConfigFieldsFn:        func(any) []models.FormField { return nil },
 	InitialDataFn:         func() any { return EpicGamesData{} },
-	DefaultUpdateInterval: 24 * time.Hour,
+	DefaultUpdateInterval: 24 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "gift",
 	StylesheetPath:        "epicgames/epicgames.css",

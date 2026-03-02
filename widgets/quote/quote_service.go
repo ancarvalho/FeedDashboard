@@ -30,7 +30,7 @@ var QuoteMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &QuoteService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Hour,
+	DefaultUpdateInterval: 1 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "quote",
 

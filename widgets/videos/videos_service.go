@@ -29,7 +29,7 @@ var VideosMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &VideosService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: time.Hour,
+	DefaultUpdateInterval: 60,
 	DefaultGridColSpan:    2,
 	IconName:              "brand-youtube",
 	StylesheetPath:        "videos/videos.css",

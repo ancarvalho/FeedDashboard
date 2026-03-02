@@ -3,7 +3,6 @@ package models
 import (
 	"reflect"
 	"sort"
-	"time"
 )
 
 type WidgetCustomAction struct {
@@ -25,7 +24,7 @@ type WidgetServiceMeta struct {
 	ServiceFactory        func() WidgetActor
 	ConfigFieldsFn        func(currentData_any any) []FormField
 	InitialDataFn         func() any
-	DefaultUpdateInterval time.Duration
+	DefaultUpdateInterval uint
 	DefaultGridColSpan    uint8
 	IconName              string
 	ScriptPath            string `json:"script_path,omitempty"`

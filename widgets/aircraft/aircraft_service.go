@@ -21,7 +21,7 @@ var AircraftMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &AircraftService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 2 * time.Minute,
+	DefaultUpdateInterval: 2 ,
 	DefaultGridColSpan:    1,
 	IconName:              "plane",
 	StylesheetPath:        "aircraft/aircraft.css",

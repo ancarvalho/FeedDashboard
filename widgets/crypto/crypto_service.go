@@ -28,7 +28,7 @@ var CryptoMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &CryptoService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 5 * time.Minute,
+	DefaultUpdateInterval: 5 ,
 	DefaultGridColSpan:    1,
 	IconName:              "currency-bitcoin",
 	StylesheetPath:        "crypto/crypto.css",

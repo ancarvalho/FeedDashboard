@@ -21,7 +21,7 @@ var OssInsightMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &OssInsightService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 12 * time.Hour,
+	DefaultUpdateInterval: 12 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "trending-up",
 	StylesheetPath:        "ossinsight/ossinsight.css",

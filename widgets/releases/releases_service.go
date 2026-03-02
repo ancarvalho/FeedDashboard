@@ -26,7 +26,7 @@ var ReleasesMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &ReleasesService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 2 * time.Hour,
+	DefaultUpdateInterval: 2 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "tag",
 	StylesheetPath:        "releases/releases.css",
@@ -80,7 +80,9 @@ func (s *ReleasesService) ApplySpecificConfig(ctx context.Context, formData map[
 	return s.Data.Save(ctx, s.Store, s.Config.SpecificConfigID)
 }
 
-func (s *ReleasesService) ForceRefresh(ctx context.Context) (time.Duration, error) { return s.refresh(ctx) }
+func (s *ReleasesService) ForceRefresh(ctx context.Context) (time.Duration, error) {
+	return s.refresh(ctx)
+}
 
 func (s *ReleasesService) refresh(ctx context.Context) (time.Duration, error) {
 	s.Logger.Debug().Str("widget_id", s.Config.ID).Msg("Fetching latest releases")

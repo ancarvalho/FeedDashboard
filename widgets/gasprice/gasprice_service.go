@@ -23,7 +23,7 @@ var GasPriceMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &GasPriceService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 5 * time.Minute,
+	DefaultUpdateInterval: 5 ,
 	DefaultGridColSpan:    1,
 	IconName:              "gas-station",
 	StylesheetPath:        "gasprice/gasprice.css",

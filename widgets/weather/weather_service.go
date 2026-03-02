@@ -23,7 +23,7 @@ var WeatherMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &WeatherService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         func() any { return getInitialData() },
-	DefaultUpdateInterval: 2 * time.Hour,
+	DefaultUpdateInterval: 2 *60,
 	DefaultGridColSpan:    1,
 	IconName:              "cloud",
 	StylesheetPath:        fmt.Sprintf("%s/weather.css", "weather"),

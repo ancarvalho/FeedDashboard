@@ -26,7 +26,7 @@ var ClockMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &ClockService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 1 * time.Minute,
+	DefaultUpdateInterval: 1 ,
 	DefaultGridColSpan:    1,
 	IconName:              "clock",
 	ScriptPath:            "clock/clock.js",

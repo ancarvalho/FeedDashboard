@@ -26,7 +26,7 @@ var StreamsMeta = models.WidgetServiceMeta{
 	ServiceFactory:        func() models.WidgetActor { return &StreamsService{} },
 	ConfigFieldsFn:        getConfigurationFields,
 	InitialDataFn:         getInitialData,
-	DefaultUpdateInterval: 30 * time.Minute,
+	DefaultUpdateInterval: 30 ,
 	DefaultGridColSpan:    1,
 	IconName:              "broadcast",
 	StylesheetPath:        "streams/streams.css",
