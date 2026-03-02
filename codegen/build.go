@@ -23,17 +23,17 @@ func main() {
 
 func consolidateAndHashAllAssets() {
 	log.Println("Starting universal asset consolidation, hashing, and manifest generation...")
-	embeddedDir := "core/embedded"
-	targetBaseDir := filepath.Join(embeddedDir, "static")
+	embeddedDir := "core/embedded/static"
+
 	manifest := make(map[string]string)
 
-	if err := os.RemoveAll(targetBaseDir); err != nil {
-		log.Fatalf("Failed to clean embedded directory '%s': %v", targetBaseDir, err)
+	if err := os.RemoveAll(embeddedDir); err != nil {
+		log.Fatalf("Failed to clean embedded directory '%s': %v", embeddedDir, err)
 	}
-	if err := os.MkdirAll(targetBaseDir, 0755); err != nil {
-		log.Fatalf("Failed to create target directory '%s': %v", targetBaseDir, err)
+	if err := os.MkdirAll(embeddedDir, 0755); err != nil {
+		log.Fatalf("Failed to create target directory '%s': %v", embeddedDir, err)
 	}
-	log.Printf("Cleaned and created target directory: %s", targetBaseDir)
+	log.Printf("Cleaned and created target directory: %s", embeddedDir)
 
 	mainStaticDir := "static"
 	err := filepath.WalkDir(mainStaticDir, func(path string, d fs.DirEntry, err error) error {
@@ -48,7 +48,7 @@ func consolidateAndHashAllAssets() {
 		if err != nil {
 			return err
 		}
-		hashAndCopy(path, relativePath, targetBaseDir, manifest)
+		hashAndCopy(path, relativePath, embeddedDir, manifest)
 		return nil
 	})
 	if err != nil {
@@ -66,7 +66,7 @@ func consolidateAndHashAllAssets() {
 				return nil
 			}
 			relativePath := filepath.Join("widgets", parts[1], d.Name())
-			hashAndCopy(path, relativePath, targetBaseDir, manifest)
+			hashAndCopy(path, relativePath, embeddedDir, manifest)
 		}
 		return nil
 	})
@@ -74,7 +74,7 @@ func consolidateAndHashAllAssets() {
 		log.Fatalf("Error walking widgets directory for assets: %v", err)
 	}
 
-	manifestPath := filepath.Join(targetBaseDir, "asset-manifest.json")
+	manifestPath := filepath.Join(embeddedDir, "asset-manifest.json")
 	manifestData, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {
 		log.Fatalf("Failed to marshal asset manifest: %v", err)

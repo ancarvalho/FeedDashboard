@@ -1,12 +1,9 @@
 module FeedDashboard
-
 go 1.25.0
-
 require (
 	github.com/gorilla/mux v1.8.1
 	github.com/rs/zerolog v1.34.0
 )
-
 require (
 	github.com/a-h/templ v0.3.1001
 	github.com/google/uuid v1.6.0
@@ -16,3 +13,4 @@ require (
 	golang.org/x/net v0.51.0
 	golang.org/x/sys v0.41.0 // indirect
 )
+replace github.com/ancarvalho/widgets/all => ../widgets/all
