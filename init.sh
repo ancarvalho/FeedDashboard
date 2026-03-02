@@ -13,10 +13,6 @@ echo "Ensuring local replaces in go.mod files..."
 for w_dir in widgets/*; do
   if [ -d "$w_dir" ] && [ -f "$w_dir/go.mod" ]; then
     pkg=$(basename "$w_dir")
-    # Replace in core
-    if ! grep -q "replace github.com/ancarvalho/widgets/$pkg" core/go.mod; then
-      echo "replace github.com/ancarvalho/widgets/$pkg => ../widgets/$pkg" >> core/go.mod
-    fi
     # Replace in widgets/all (if not self)
     if [ "$pkg" != "all" ]; then
       if ! grep -q "replace github.com/ancarvalho/widgets/$pkg" widgets/all/go.mod; then

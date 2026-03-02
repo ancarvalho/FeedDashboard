@@ -74,7 +74,7 @@ func main() {
 	srv := router.Routes(commonServices, 9090)
 
 	go func() {
-		log.Info().Msgf("Server listening on http://localhost:%s", 9090)
+		log.Info().Msgf("Server listening on http://localhost:%d", 9090)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal().Err(err).Msg("ListenAndServe error")
 		}
