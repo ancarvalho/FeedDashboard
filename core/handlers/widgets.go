@@ -107,15 +107,16 @@ func (h *WidgetActionHandlers) CreateWidget(w http.ResponseWriter, r *http.Reque
 	parentIDStr := r.FormValue("parent_id")
 	name := r.FormValue("name")
 	gridColSpanStr := r.FormValue("grid_column_span")
-	updateIntervalMinutesStr := r.FormValue("update_interval_minutes")
+	updateIntervalMinutesStr := r.FormValue("update_interval")
+	
 	var parentID *string
 	if parentIDStr != "" {
 		parentID = &parentIDStr
 	}
 
 	gridColSpan, _ := strconv.Atoi(gridColSpanStr)
-	updateIntervalMinutes, _ := strconv.Atoi(updateIntervalMinutesStr)
-	updateIntervalSecs := updateIntervalMinutes * 60
+	updateInterval, _ := strconv.Atoi(updateIntervalMinutesStr)
+
 	specificConfigFormData := make(map[string]string)
 	for key, values := range r.Form {
 		if !isCommonWidgetFormField(key) && len(values) > 0 {
@@ -124,7 +125,7 @@ func (h *WidgetActionHandlers) CreateWidget(w http.ResponseWriter, r *http.Reque
 	}
 
 	commonCfg, err := h.WidgetManager.AddWidget(
-		r.Context(), pageID, widgetType, parentID, name, uint8(gridColSpan), uint(updateIntervalSecs), specificConfigFormData,
+		r.Context(), pageID, widgetType, parentID, name, uint8(gridColSpan), uint(updateInterval), specificConfigFormData,
 	)
 
 	if err != nil {
@@ -236,9 +237,9 @@ func (h *WidgetActionHandlers) UpdateWidget(w http.ResponseWriter, r *http.Reque
 
 	name := r.FormValue("name")
 	gridColSpan, _ := strconv.Atoi(r.FormValue("grid_column_span"))
-	updateIntervalMinutes, _ := strconv.Atoi(r.FormValue("update_interval_minutes"))
+	updateInterval, _ := strconv.Atoi(r.FormValue("update_interval"))
 	hideHeader := r.FormValue("hide_header_in_view_mode") == "true"
-	updateIntervalSecs := updateIntervalMinutes * 60
+	
 
 	specificConfigFormData := make(map[string]string)
 	for key, values := range r.Form {
@@ -248,7 +249,7 @@ func (h *WidgetActionHandlers) UpdateWidget(w http.ResponseWriter, r *http.Reque
 	}
 
 	updatedCfg, err := h.WidgetManager.UpdateWidget(
-		r.Context(), widgetID, name, uint8(gridColSpan), uint(updateIntervalSecs), &hideHeader, specificConfigFormData, newParentID, newPageID,
+		r.Context(), widgetID, name, uint8(gridColSpan), uint(updateInterval), &hideHeader, specificConfigFormData, newParentID, newPageID,
 	)
 
 	if err != nil {
@@ -450,7 +451,7 @@ func (h *WidgetActionHandlers) ReorderWidgets(w http.ResponseWriter, r *http.Req
 
 func isCommonWidgetFormField(key string) bool {
 	switch key {
-	case "widget_type", "page_id", "parent_id", "name", "grid_column_span", "update_interval_minutes", "_method", "csrf_token", "hide_header_in_view_mode":
+	case "widget_type", "page_id", "parent_id", "name", "grid_column_span", "update_interval", "_method", "csrf_token", "hide_header_in_view_mode":
 		return true
 	default:
 		return false

@@ -62,12 +62,12 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 		return nil, fmt.Errorf("WidgetManager requires a concrete *data.Store instance")
 	}
 
-	sched := NewScheduler(logger, 20) // 20 workers
+	scheduler := NewScheduler(logger, 20) // 20 workers
 	eb := NewEventBus(logger)
 	nm := NewNotificationManager(logger, 100, eb, store)
 
 	if lockScheduler {
-		sched.SetLocked(true)
+		scheduler.SetLocked(true)
 	}
 
 	wm := &WidgetManager{
@@ -78,7 +78,7 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 		initializing:  make(map[string]chan struct{}),
 		appCtx:        appCtx,
 		eventChan:     make(chan models.WidgetUpdateEvent, 100), // Buffered channel
-		scheduler:     sched,
+		scheduler:     scheduler,
 		eventBus:      eb,
 		Notifications: nm,
 		AssetResolver: assetResolver,
@@ -87,7 +87,7 @@ func NewWidgetManager(appCtx context.Context, store models.Store, broadcaster mo
 	// Ensure scheduler stops when app context is done
 	go func() {
 		<-appCtx.Done()
-		sched.Stop()
+		scheduler.Stop()
 	}()
 
 	go wm.Listen()
@@ -1014,10 +1014,10 @@ func (wm *WidgetManager) broadcastWidgetUpdate(ctx context.Context, widgetID str
 		var hashedScript, hashedStyle string
 		if wm.AssetResolver != nil {
 			if meta.ScriptPath != "" {
-				hashedScript = wm.AssetResolver(meta.ScriptPath)
+				hashedScript = wm.AssetResolver(fmt.Sprintf("widgets/%s", meta.ScriptPath))
 			}
 			if meta.StylesheetPath != "" {
-				hashedStyle = wm.AssetResolver(meta.StylesheetPath)
+				hashedStyle = wm.AssetResolver(fmt.Sprintf("widgets/%s", meta.StylesheetPath))
 			}
 		}
 

@@ -390,8 +390,7 @@ func (b *BaseActor) ProcessInteraction(ctx context.Context, payload models.Inter
 	return nil, nil
 }
 
-
-// GetLastUpdatedTime returns the unix timestamp (ms) of the last data change.
+// GetLastUpdatedTime returns the unix timestamp of the last data change.
 func (b *BaseActor) GetLastUpdatedTime() int64 {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -414,7 +413,6 @@ func (b *BaseActor) PushUpdate(payload templ.Component) {
 			Payload:  payload,
 		}
 	}
-
 }
 
 // PushJSONUpdate sends a JSON payload event to the Orchestrator.

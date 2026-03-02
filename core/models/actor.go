@@ -90,7 +90,7 @@ type WidgetActor interface {
 	// GetData returns the current specific data struct.
 	GetData() any
 
-	// GetLastUpdatedTime returns the unix timestamp (ms) of the last data change.
+	// GetLastUpdatedTime returns the unix timestamp of the last data change.
 	GetLastUpdatedTime() int64
 
 	// IsRunning returns true if the actor loop is active.

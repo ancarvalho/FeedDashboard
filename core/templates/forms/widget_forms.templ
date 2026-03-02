@@ -171,11 +171,11 @@ templ WidgetConfigForm(
 							/>
 						</div>
 						<div class="form-group">
-							<label for="update_interval_minutes">Update Interval (minutes)</label>
+							<label for="update_interval">Update Interval (minutes)</label>
 							<input
 								type="number"
-								name="update_interval_minutes"
-								id="update_interval_minutes"
+								name="update_interval"
+								id="update_interval"
 								value={ getIntValueStr(existingCommonCfg, commonDefaults, "update_interval_seconds", 60) }
 								min="0"
 								class="input-form input-sm"
