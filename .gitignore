@@ -16,6 +16,7 @@ generated_persistence*
 generated_form*
 *.bak
 static/previews
+.env
 
 .zig-cache
 zig-out

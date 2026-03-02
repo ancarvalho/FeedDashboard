@@ -8,7 +8,6 @@ import (
 	"FeedDashboard/utils"
 	"context"
 	"errors"
-	"flag"
 	"net/http"
 	"os"
 	"os/signal"
@@ -22,11 +21,8 @@ import (
 )
 
 func main() {
-	logLevel := flag.String("loglevel", "info", "Log level (debug, info, warn, error)")
-	dbPath := flag.String("db", "./dashboard.db", "Path to SQLite database file")
-	flag.Parse()
-
-	utils.InitializeLogger(logLevel)
+	config := utils.InitConfig()
+	config.SetupLogger()
 
 	appCtx, cancelApp := context.WithCancel(context.Background())
 	go func() {
@@ -39,7 +35,7 @@ func main() {
 
 	manifest := embedded.InitAssets()
 
-	store, err := data.NewStore(*dbPath, log.Logger)
+	store, err := data.NewStore(config.DBPath, log.Logger)
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to initialize data store")
 	}
@@ -52,7 +48,7 @@ func main() {
 	hub := app.NewSSEHub(log.Logger)
 	go hub.Run(appCtx)
 
-	widgetMgr, err := app.NewWidgetManager(appCtx, store, hub, log.Logger, false, manifest.GetHashedPath)
+	widgetMgr, err := app.NewWidgetManager(appCtx, store, hub, log.Logger, config.LockSchedule, manifest.GetHashedPath)
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to initialize widget manager")
 	}
@@ -71,10 +67,10 @@ func main() {
 		Assets:        manifest,
 	}
 
-	srv := router.Routes(commonServices, 9090)
+	srv := router.Routes(commonServices, config.Port)
 
 	go func() {
-		log.Info().Msgf("Server listening on http://localhost:%d", 9090)
+		log.Info().Msgf("Server listening on http://localhost:%d", config.Port)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal().Err(err).Msg("ListenAndServe error")
 		}
