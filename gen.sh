@@ -149,8 +149,8 @@ package $PKG_NAME
 
 import (
 	"context"
-	"feed_dashboard/models"
-	"feed_dashboard/services/base_actor"
+	"FeedDashboard/models"
+	"FeedDashboard/services/base_actor"
 	"fmt"
 	"reflect"
 	"time"

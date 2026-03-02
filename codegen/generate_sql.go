@@ -41,9 +41,9 @@ import (
 	{{- if .NeedsTime }}
 	"time"
 	{{- end }}
-	"feed_dashboard/models"
+	"FeedDashboard/models"
 	{{- if .NeedsUtils }}
-	"feed_dashboard/utils"
+	"FeedDashboard/utils"
 	{{- end }}
 )
 

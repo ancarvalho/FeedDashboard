@@ -84,7 +84,7 @@ for w_dir in widgets/*; do
 package $safe_pkg
 import (
 	"context"
-	"feed_dashboard/models"
+	"FeedDashboard/models"
 )
 EOF
       if ! grep -q "func (s \*${service_name}) GetSQLQueries()" "$service_file" 2>/dev/null; then
