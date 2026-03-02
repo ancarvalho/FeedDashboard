@@ -3,8 +3,6 @@ package models
 
 // Standard Event Bus Topics
 const (
-	TopicWidgetUpdated = "widget.updated"
-	TopicInteraction   = "interaction.occurred"
 	TopicSystemAlert   = "system.alert"
 	TopicDataStale     = "data.stale"
 	TopicNotification  = "notification.occurred"
