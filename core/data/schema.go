@@ -82,7 +82,7 @@ func (s *Store) EnsureSchema() error {
 			widget_order INTEGER NOT NULL,
 			specific_config_id TEXT NOT NULL UNIQUE,
 			grid_column_span INTEGER NOT NULL DEFAULT 1,
-			update_interval_seconds INTEGER NOT NULL DEFAULT 0,
+			update_interval INTEGER NOT NULL DEFAULT 0,
 			hide_header_in_view_mode INTEGER NOT NULL DEFAULT 1,
 			created_at INTEGER NOT NULL,
 			updated_at INTEGER NOT NULL,

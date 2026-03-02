@@ -176,7 +176,7 @@ templ WidgetConfigForm(
 								type="number"
 								name="update_interval"
 								id="update_interval"
-								value={ getIntValueStr(existingCommonCfg, commonDefaults, "update_interval_seconds", 60) }
+								value={ getIntValueStr(existingCommonCfg, commonDefaults, "update_interval", 1) }
 								min="0"
 								class="input-form input-sm"
 							/>
@@ -249,19 +249,31 @@ func getIntValueStr(cfg *models.WidgetConfig, defaults map[string]interface{}, k
 		case "grid_column_span":
 			val = uint(cfg.GridColumnSpan)
 			found = true
-		case "update_interval_seconds":
-			val = cfg.UpdateInterval
+		case "update_interval":
+			val = uint(cfg.UpdateInterval)
 			found = true
 		}
 	}
 	if !found {
 		if dVal, ok := defaults[key].(uint); ok {
 			val = dVal
+		} else if dVal, ok := defaults[key].(uint8); ok {
+			val = uint(dVal)
+		} else if dVal, ok := defaults[key].(int); ok {
+			val = uint(dVal)
+		} else if dVal, ok := defaults[key].(int64); ok {
+			val = uint(dVal)
 		}
 	}
 
 	if divisor > 1 {
-		return fmt.Sprintf("%d", (val / divisor))
+		// If divisor is 60 and we are already in minutes, we should NOT divide.
+		if key == "update_interval" {
+			return fmt.Sprintf("%d", val)
+		}
+		if val > 0 && val >= divisor {
+			return fmt.Sprintf("%d", (val / divisor))
+		}
 	}
 	return fmt.Sprintf("%d", val)
 }

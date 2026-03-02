@@ -11,7 +11,7 @@ script redirectToSolo(id string) {
 	window.location.href = '/widgets/' + id + '/solo';
 }
 
-templ WidgetCrashedState(config *models.WidgetConfig, errMessage string, consecutiveFailures int, lastFailure time.Time) {
+templ WidgetCrashedState(config *models.WidgetConfig, errMessage string, consecutiveFailures uint8, lastFailure time.Time) {
 	<div class="widget-crashed-state" id={ "widget-content-" + config.ID }>
 		<div class="crashed-container">
 			<div class="crashed-icon">

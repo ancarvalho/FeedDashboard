@@ -28,8 +28,8 @@ type BaseActor struct {
 	lastFetchTime int64
 
 	// Circuit Breaker
-	consecutiveFailures int
-	totalFailures       int
+	consecutiveFailures uint8
+	totalFailures       uint8
 	lastFailureTime     int64
 	crashed             bool
 
@@ -117,8 +117,9 @@ func (b *BaseActor) UpdateConfig(ctx context.Context, config models.WidgetConfig
 
 	if oldInterval != config.UpdateInterval {
 		if b.scheduler != nil {
-			b.Logger.Info().Dur("new_interval", time.Duration(config.UpdateInterval)).Msg("Updating scheduler interval")
-			return b.scheduler.UpdateInterval(b.Config.ID, time.Duration(config.UpdateInterval))
+			interval := time.Duration(config.UpdateInterval) * time.Minute
+			b.Logger.Info().Dur("new_interval", interval).Msg("Updating scheduler interval")
+			return b.scheduler.UpdateInterval(b.Config.ID, interval)
 		}
 	}
 	return nil
@@ -184,7 +185,7 @@ func (b *BaseActor) IsDataStale() bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	last := b.lastFetchTime
-	interval := time.Duration(b.Config.UpdateInterval)
+	interval := time.Duration(b.Config.UpdateInterval) * time.Minute
 	return interval > 0 && (last == 0 || time.Since(time.Unix(last, 0)) >= interval)
 }
 
@@ -205,7 +206,7 @@ func (b *BaseActor) StartLoopWithRetry(ctx context.Context, onTick func(context.
 		return
 	}
 
-	interval := time.Duration(b.Config.UpdateInterval)
+	interval := time.Duration(b.Config.UpdateInterval) * time.Minute
 	if interval <= 0 {
 		// b.Logger.Warn().Dur("interval", interval).Msg("Invalid update interval, not starting loop")
 		b.mu.Unlock()

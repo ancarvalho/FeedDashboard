@@ -10,11 +10,11 @@ import (
 )
 
 func (s *Store) CreateWidgetConfig(ctx context.Context, config *models.WidgetConfig) error {
-	query := `INSERT INTO widgets (id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`
+	query := `INSERT INTO widgets (id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`
 	config.CreatedAt = time.Now().Unix()
 	config.UpdatedAt = config.CreatedAt
 
-	_, err := s.db.ExecContext(ctx, query, config.ID, config.PageID, config.Name, config.Type, config.ParentID, config.WidgetOrder, config.SpecificConfigID, config.GridColumnSpan, int64(time.Duration(config.UpdateInterval).Seconds()), config.HideHeaderInViewMode, config.CreatedAt, config.UpdatedAt)
+	_, err := s.db.ExecContext(ctx, query, config.ID, config.PageID, config.Name, config.Type, config.ParentID, config.WidgetOrder, config.SpecificConfigID, config.GridColumnSpan, config.UpdateInterval, config.HideHeaderInViewMode, config.CreatedAt, config.UpdatedAt)
 	if err != nil {
 		return fmt.Errorf("CreateWidgetConfig: %w", err)
 	}
@@ -24,7 +24,7 @@ func (s *Store) CreateWidgetConfig(ctx context.Context, config *models.WidgetCon
 
 func (s *Store) GetWidgetConfig(ctx context.Context, widgetID string) (*models.WidgetConfig, error) {
 	cfg := &models.WidgetConfig{}
-	query := `SELECT id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE id = ? `
+	query := `SELECT id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE id = ? `
 
 	err := s.db.QueryRowContext(ctx, query, widgetID).
 		Scan(&cfg.ID, &cfg.PageID, &cfg.Name, &cfg.Type, &cfg.ParentID, &cfg.WidgetOrder, &cfg.SpecificConfigID, &cfg.GridColumnSpan, &cfg.UpdateInterval, &cfg.HideHeaderInViewMode, &cfg.CreatedAt, &cfg.UpdatedAt)
@@ -43,7 +43,7 @@ func (s *Store) GetWidgetConfigsByParentID(ctx context.Context, pageID string, p
 	var rows *sql.Rows
 	var err error
 
-	baseQuery := `SELECT id, name, type, page_id, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE page_id = ? AND`
+	baseQuery := `SELECT id, name, type, page_id, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE page_id = ? AND`
 	if parentID == nil {
 		query = baseQuery + ` parent_id IS NULL ORDER BY widget_order ASC;`
 		rows, err = s.db.QueryContext(ctx, query, pageID)
@@ -74,7 +74,7 @@ func (s *Store) GetWidgetConfigsByExistingParentID(ctx context.Context, parentID
 	var rows *sql.Rows
 	var err error
 
-	query := `SELECT id, name, type, page_id, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE parent_id = ? ORDER BY widget_order ASC;`
+	query := `SELECT id, name, type, page_id, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at FROM widgets WHERE parent_id = ? ORDER BY widget_order ASC;`
 	rows, err = s.db.QueryContext(ctx, query, parentID)
 
 	if err != nil {
@@ -98,7 +98,7 @@ func (s *Store) GetWidgetConfigsByExistingParentID(ctx context.Context, parentID
 }
 
 func (s *Store) GetWidgetConfigs(ctx context.Context) ([]*models.WidgetConfig, error) {
-	query := `SELECT id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at FROM widgets ORDER BY page_id ASC, parent_id ASC, widget_order ASC;`
+	query := `SELECT id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at FROM widgets ORDER BY page_id ASC, parent_id ASC, widget_order ASC;`
 
 	rows, err := s.db.QueryContext(ctx, query)
 	if err != nil {
@@ -117,10 +117,10 @@ func (s *Store) GetWidgetConfigs(ctx context.Context) ([]*models.WidgetConfig, e
 }
 
 func (s *Store) UpdateWidgetConfig(ctx context.Context, config *models.WidgetConfig) error {
-	query := `UPDATE widgets SET name = ?, grid_column_span = ?, update_interval_seconds = ?, hide_header_in_view_mode = ?, updated_at = ? WHERE id = ? ;`
+	query := `UPDATE widgets SET name = ?, grid_column_span = ?, update_interval = ?, hide_header_in_view_mode = ?, updated_at = ? WHERE id = ? ;`
 	config.UpdatedAt = time.Now().Unix()
 
-	_, err := s.db.ExecContext(ctx, query, config.Name, config.GridColumnSpan, int64(time.Duration(config.UpdateInterval).Seconds()), config.HideHeaderInViewMode, config.UpdatedAt, config.ID)
+	_, err := s.db.ExecContext(ctx, query, config.Name, config.GridColumnSpan, config.UpdateInterval, config.HideHeaderInViewMode, config.UpdatedAt, config.ID)
 	if err != nil {
 		return fmt.Errorf("UpdateWidgetConfig for ID %s: %w", config.ID, err)
 	}

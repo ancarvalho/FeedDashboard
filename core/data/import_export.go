@@ -5,7 +5,6 @@ import (
 	"FeedDashboard/models"
 	"fmt"
 	"reflect"
-	"time"
 )
 
 func (s *Store) GetAllDashboardData(ctx context.Context) (*models.DashboardExport, error) {
@@ -77,14 +76,13 @@ func (s *Store) ImportData(ctx context.Context, data *models.DashboardExport) er
 		}
 	}
 
-	widgetStmt, err := tx.PrepareContext(ctx, `INSERT INTO widgets (id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval_seconds, hide_header_in_view_mode, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+	widgetStmt, err := tx.PrepareContext(ctx, `INSERT INTO widgets (id, page_id, name, type, parent_id, widget_order, specific_config_id, grid_column_span, update_interval, hide_header_in_view_mode, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 	if err != nil {
 		return fmt.Errorf("failed to prepare widget statement: %w", err)
 	}
 	defer widgetStmt.Close()
 	for _, widget := range data.Widgets {
-		// UpdateInterval is Duration (int64 seconds)
-		_, err := widgetStmt.ExecContext(ctx, widget.ID, widget.PageID, widget.Name, widget.Type, widget.ParentID, widget.WidgetOrder, widget.SpecificConfigID, widget.GridColumnSpan, int64(time.Duration(widget.UpdateInterval).Seconds()), widget.HideHeaderInViewMode, widget.CreatedAt, widget.UpdatedAt)
+		_, err := widgetStmt.ExecContext(ctx, widget.ID, widget.PageID, widget.Name, widget.Type, widget.ParentID, widget.WidgetOrder, widget.SpecificConfigID, widget.GridColumnSpan, int64(widget.UpdateInterval*60), widget.HideHeaderInViewMode, widget.CreatedAt, widget.UpdatedAt)
 		if err != nil {
 			return fmt.Errorf("failed to insert widget %s: %w", widget.Name, err)
 		}

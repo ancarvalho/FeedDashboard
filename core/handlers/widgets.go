@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"FeedDashboard/app"
 	"FeedDashboard/data"
 	"FeedDashboard/models"
@@ -8,13 +9,11 @@ import (
 	"FeedDashboard/templates/layout"
 	"FeedDashboard/templates/partials"
 	"FeedDashboard/utils"
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
-	"time"
 
 	"github.com/a-h/templ"
 	"github.com/gorilla/mux"
@@ -82,7 +81,7 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 	commonDefaults := map[string]interface{}{
 		"name":                    meta.DisplayName,
 		"grid_column_span":        meta.DefaultGridColSpan,
-		"update_interval_seconds": meta.DefaultUpdateInterval,
+		"update_interval":         meta.DefaultUpdateInterval,
 	}
 
 	utils.SendOpenModal(w, fmt.Sprintf("Configure New %s Widget", meta.DisplayName))
@@ -108,7 +107,7 @@ func (h *WidgetActionHandlers) CreateWidget(w http.ResponseWriter, r *http.Reque
 	name := r.FormValue("name")
 	gridColSpanStr := r.FormValue("grid_column_span")
 	updateIntervalMinutesStr := r.FormValue("update_interval")
-	
+
 	var parentID *string
 	if parentIDStr != "" {
 		parentID = &parentIDStr
@@ -205,7 +204,7 @@ func (h *WidgetActionHandlers) GetEditWidgetForm(w http.ResponseWriter, r *http.
 	commonDefaults := map[string]interface{}{
 		"name":                    commonCfg.Name,
 		"grid_column_span":        commonCfg.GridColumnSpan,
-		"update_interval_seconds": int(time.Duration(commonCfg.UpdateInterval).Seconds()),
+		"update_interval":         commonCfg.UpdateInterval,
 	}
 
 	utils.SendOpenModal(w, fmt.Sprintf("Edit %s", commonCfg.Name))
@@ -239,7 +238,6 @@ func (h *WidgetActionHandlers) UpdateWidget(w http.ResponseWriter, r *http.Reque
 	gridColSpan, _ := strconv.Atoi(r.FormValue("grid_column_span"))
 	updateInterval, _ := strconv.Atoi(r.FormValue("update_interval"))
 	hideHeader := r.FormValue("hide_header_in_view_mode") == "true"
-	
 
 	specificConfigFormData := make(map[string]string)
 	for key, values := range r.Form {

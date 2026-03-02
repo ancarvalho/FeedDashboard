@@ -32,7 +32,7 @@ type activeWidgetState struct {
 }
 
 type SchedulableActor interface {
-	SetScheduler(s *Scheduler)
+	SetScheduler(s models.Scheduler)
 }
 
 type BusAwareActor interface {
