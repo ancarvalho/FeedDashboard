@@ -7,7 +7,7 @@ args_bin = ["--loglevel=debug"]
 bin = "./tmp/main"
 cmd = "go run codegen/build.go && templ generate && go build  -o ./tmp/main core/main.go"
 delay = 1000
-exclude_dir = ["tmp", "vendor", "node_modules", ".vscode", "logs", "core/app/embedded", "core/templates/forms/generated"]
+exclude_dir = ["tmp", "vendor", "node_modules", ".vscode", "logs", "core/embedded", "core/templates/forms/generated"]
 exclude_file = ["generated_sql.go"]
 exclude_ext = []
 exclude_regex = ["_test.go", "_templ.go"]

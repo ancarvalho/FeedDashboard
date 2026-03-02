@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"github.com/rs/zerolog/log"
+
+	_ "github.com/ancarvalho/widgets/all"
 )
 
 func main() {
