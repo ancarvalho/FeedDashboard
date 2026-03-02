@@ -13,7 +13,7 @@ import (
 
 	"FeedDashboard/models"
 
-	_ "widgets_registry"
+	_ "github.com/ancarvalho/widgets/all"
 )
 
 func main() {

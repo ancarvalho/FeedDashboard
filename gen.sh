@@ -150,7 +150,7 @@ package $PKG_NAME
 import (
 	"context"
 	"FeedDashboard/models"
-	"FeedDashboard/services/base_actor"
+	"FeedDashboard/app"
 	"fmt"
 	"reflect"
 	"time"
@@ -178,7 +178,7 @@ func init() {
 }
 
 type ${WIDGET_NAME_PASCAL}Service struct {
-	base_actor.BaseActor
+	app.BaseActor
 	Data   ${WIDGET_NAME_PASCAL}Data
 }
 
