@@ -1,0 +1,202 @@
+.dns-stats-widget-chrome {
+  padding: var(--spacing-4);
+}
+
+.dns-stats-totals {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  transition: opacity 0.3s;
+  transition-delay: 50ms;
+}
+
+.dns-stats-summary {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.dns-stats-summary-item {
+  flex: 1;
+}
+
+.dns-stats-popover-summary {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  gap: 25px;
+}
+
+.dns-stats-top-domains {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--spacing-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.dns-stats-domain-item {
+  display: flex;
+  justify-content: space-between;
+}
+
+.dns-stats-domain-percent {
+  flex-shrink: 0;
+  margin-left: var(--spacing-2);
+}
+
+.size-h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-bold);
+}
+.size-h6 {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  color: hsla(var(--base-content) / 0.6);
+}
+.color-highlight {
+  color: var(--primary);
+}
+.margin-top-15 {
+  margin-top: 15px;
+}
+.margin-top-40 {
+  margin-top: 40px;
+}
+.gap-25 {
+  gap: 25px;
+}
+
+
+
+.dns-stats-graph {
+  --graph-height: 70px;
+  height: var(--graph-height);
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.dns-stats-graph-gridlines-container {
+  position: absolute;
+  inset: 0;
+}
+
+.dns-stats-graph-gridlines {
+  height: 100%;
+  width: 100%;
+}
+
+.dns-stats-graph-columns {
+  display: flex;
+  height: 100%;
+}
+
+.dns-stats-graph-column {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-direction: column;
+  width: calc(100% / 8);
+  position: relative;
+}
+
+.dns-stats-graph-column::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0;
+  opacity: 0;
+  background: hsla(var(--base-content) / 0.05);
+  transition: opacity 0.2s;
+}
+
+.dns-stats-graph-column:hover::before {
+  opacity: 1;
+}
+
+.dns-stats-graph-bar {
+  width: 14px;
+  height: calc((var(--bar-height) / 100) * var(--graph-height));
+  border: 1px solid var(--base-300);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  display: flex;
+  background: var(--base-100);
+  padding: 2px 2px 0 2px;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.2s;
+  min-height: 10px;
+}
+
+
+.dns-stats-graph-bar > * {
+  border-radius: 2px;
+  background: var(--primary);
+  min-height: 1px;
+}
+
+.dns-stats-graph-bar > .queries {
+  flex-grow: 1;
+}
+
+.dns-stats-graph-bar > .blocked {
+  background-color: var(--error);
+  flex-basis: calc(var(--percent) - 1px);
+  flex-grow: 0;
+}
+
+.dns-stats-graph-time {
+  position: absolute;
+  font-size: var(--font-size-xs);
+  inset-inline: 0;
+  text-align: center;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  top: 100%;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  color: hsla(var(--base-content) / 0.7);
+}
+
+.dns-stats-graph-column:nth-child(even) .dns-stats-graph-time {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dns-stats-graph-columns:hover .dns-stats-graph-time {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dns-stats-graph-columns:hover
+  .dns-stats-graph-column:not(:hover)
+  .dns-stats-graph-time {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+
+.details {
+  font-size: var(--font-size-sm);
+}
+.summary {
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  padding-bottom: var(--spacing-2);
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--spacing-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,192 @@
+.weather-widget-container {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.weather-widget-container--loading,
+.weather-widget-container--error {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.weather-error__details {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.weather-content__status {
+  text-align: center;
+}
+.weather-content__chart {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+  height: 100px;
+}
+.weather-content__location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.weather-status__primary {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--primary);
+}
+.weather-status__secondary {
+  font-size: 1.125rem;
+  color: var(--secondary);
+}
+.weather-location__name {
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-column {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  width: calc(100% / 12);
+  padding-top: 3px;
+}
+
+.weather-column-value {
+  font-size: 13px;
+  color: var(--primary);
+  position: relative;
+  margin-bottom: 0.3rem;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  user-select: none;
+}
+.weather-column-current .weather-column-value,
+.weather-column:hover .weather-column-value,
+.weather-columns:hover .weather-column-value {
+  opacity: 1;
+  transform: translateY(0);
+}
+.weather-column-value::after {
+  position: absolute;
+  content: "°";
+  left: 100%;
+  color: var(--secondary);
+}
+.weather-column-value.weather-column-value-negative::before {
+  position: absolute;
+  content: "-";
+  right: 100%;
+}
+.weather-bar {
+  height: calc(20px + var(--weather-bar-height) * 40px);
+  width: 6px;
+  background-color: var(--base-content);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  mask-image: linear-gradient(0deg, transparent 0, #000 10px);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    width 0.2s,
+    height 0.2s;
+}
+.weather-column-current .weather-bar,
+.weather-column:hover .weather-bar {
+  width: 10px;
+  background-color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.weather-column-rain {
+  position: absolute;
+  inset: 0;
+  bottom: 20%;
+  overflow: hidden;
+  mask-image: linear-gradient(0deg, transparent 40%, #000);
+}
+.weather-column-rain::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(
+    circle at 4px 4px,
+    hsla(200, 90%, 70%, 0.4) 1px,
+    transparent 0
+  );
+  background-size: 8px 8px;
+  transform: rotate(45deg) translate(-50%, 25%);
+  height: 130%;
+  aspect-ratio: 1;
+  left: 55%;
+}
+.weather-column-time {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--secondary);
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  user-select: none;
+}
+.weather-column:nth-child(3) .weather-column-time,
+.weather-column:nth-child(7) .weather-column-time,
+.weather-column:nth-child(11) .weather-column-time,
+.weather-columns:hover .weather-column-time {
+  opacity: 1;
+  transform: translateY(0);
+}
+.weather-column:hover .weather-column-time {
+  opacity: 1;
+  color: var(--primary);
+}
+.weather-column-daylight {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    transparent 30px,
+    hsla(50, 50%, 30%, 0.1)
+  );
+}
+.weather-column-daylight-sunrise {
+  border-radius: 20px 0 0 0;
+}
+.weather-column-daylight-sunset {
+  border-radius: 0 20px 0 0;
+}
+
+.weather-location__icon {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 0 50% 50% 50%;
+  background-color: currentColor;
+  transform: rotate(225deg) translate(0.1em, 0.1em);
+  position: relative;
+  flex-shrink: 0;
+}
+.weather-location__icon::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background-color: var(--base-100);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

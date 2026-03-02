@@ -77,6 +77,7 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 		return
 	}
 
+	widgetFormFields := meta.ServiceFactory().WidgetFormFields(nil)
 	commonDefaults := map[string]interface{}{
 		"name":                    meta.DisplayName,
 		"grid_column_span":        meta.DefaultGridColSpan,
@@ -85,7 +86,7 @@ func (h *WidgetActionHandlers) GetConfigureWidgetForm(w http.ResponseWriter, r *
 
 	utils.SendOpenModal(w, fmt.Sprintf("Configure New %s Widget", meta.DisplayName))
 	forms.
-		WidgetConfigForm(widgetType, pageIDStr, parentIDStr, "POST", "/widgets", nil, commonDefaults, nil, nil, meta.ServiceFactory().WidgetFormFields(nil)).
+		WidgetConfigForm(widgetType, pageIDStr, parentIDStr, "POST", "/widgets", nil, commonDefaults, nil, nil, widgetFormFields).
 		Render(r.Context(), w)
 }
 

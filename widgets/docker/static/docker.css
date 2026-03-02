@@ -1,0 +1,113 @@
+.docker-container-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.docker-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.docker-container-icon-wrapper {
+  flex-shrink: 0;
+}
+
+.docker-container-icon {
+  display: block;
+  filter: grayscale(0.4);
+  object-fit: contain;
+  aspect-ratio: 1 / 1;
+  width: 2.7rem;
+  opacity: 0.8;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+
+.docker-container-icon.flat-icon {
+  opacity: 0.7;
+}
+
+.docker-container:hover .docker-container-icon {
+  opacity: 1;
+}
+
+.docker-container:hover .docker-container-icon:not(.flat-icon) {
+  filter: grayscale(0);
+}
+
+.docker-container-info {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.docker-container-name {
+  font-weight: var(--font-semibold);
+  color: var(--base-content);
+  text-decoration: none;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+a.docker-container-name:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.docker-container-description {
+  font-size: var(--font-size-sm);
+  color: hsla(var(--base-content) / 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docker-container-status {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.docker-container-status-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.docker-status-success {
+  color: var(--success);
+}
+
+.docker-status-error {
+  color: var(--error);
+}
+
+.docker-status-muted {
+  color: hsla(var(--base-content) / 0.5);
+}
+
+.docker-child-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.docker-empty-state {
+  text-align: center;
+  color: hsla(var(--base-content) / 0.5);
+  padding: var(--spacing-4);
+}
+
+.docker-child-container {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+

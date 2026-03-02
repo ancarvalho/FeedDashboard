@@ -1,0 +1,53 @@
+package externalcontent
+
+import "fmt"
+
+templ ExternalContentWidgetTemplate(widgetID string, data ExternalContentData, hasContent bool) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content external-content">
+		if hasContent {
+			if data.DisplayMode == "iframe" {
+				{{
+				var iframeContent = fmt.Sprintf(`<!DOCTYPE html><html><head><style>%s</style></head><body>%s</body><script>%s</script></html>`,
+					data.CustomCSS,
+					data.LastFetchedContent,
+					data.CustomJS,
+				)
+				}}
+				<iframe
+					class="external-content-iframe"
+					{ templ.Attributes{"style": fmt.Sprintf("height: %dpx;", data.IframeHeight)}... }
+					sandbox="allow-scripts allow-same-origin"
+					srcdoc={ iframeContent }
+				></iframe>
+			} else {
+				if data.DisplayMode != "iframe" && data.CustomCSS != "" {
+					@templ.Raw(fmt.Sprintf("<style> %s </style>", data.CustomCSS))
+				}
+				<div class="content-sanitized">
+					@templ.Raw(data.LastFetchedContent)
+				</div>
+				if data.CustomJS != "" {
+					@templ.Raw(fmt.Sprintf(`<script>((widgetContentElement)=>{try{{%s}}catch(e){console.error("Error executing custom JS for widget", "%s", e);}})(document.getElementById("widget-content-%s"));</script>`,
+						data.CustomJS,
+						widgetID,
+						widgetID),
+					)
+				}
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p class="widget-error-message">Error fetching content.</p>
+				<p class="widget-error-detail" title={ data.FetchError }>{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="external-loading-state">
+				<div class="spinner"></div>
+				if data.URL != "" {
+					<p>Loading content from <span>{ data.URL }</span>...</p>
+				} else {
+					<p>Please configure a URL.</p>
+				}
+			</div>
+		}
+	</div>
+}

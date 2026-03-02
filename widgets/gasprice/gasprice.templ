@@ -1,0 +1,58 @@
+package gasprice
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ GasPriceWidgetTemplate(widgetID string, data GasPriceData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content gas-price-content">
+		if len(data.Prices) > 0 {
+			<div class="gas-price-grid">
+				for _, price := range data.Prices {
+					{{
+						var icon = fmt.Sprintf("currency-%s", price.ID)
+					}}
+					<div class="gas-card">
+						<div class="gas-card__header">
+							<span class="network-icon">
+								@icons.Icon(icon, "icon")
+							</span>
+							<span class="network-name" title={ price.Name }>{ price.Name }</span>
+						</div>
+						<div class="gas-card__body">
+							<div class="price-tier--side">
+								<span class="price-label">Low</span>
+								<span class="price-value-small">{ price.LowFee.Fee }</span>
+								<span class="price-cost-small">{ price.LowFee.UsdCost }</span>
+							</div>
+							<div class="gas-card__main-tier">
+								<div class="main-tier__fee">
+									<span class="main-tier__value">{ price.NormalFee.Fee }</span>
+									<span class="main-tier__unit">{ price.Unit }</span>
+								</div>
+								<div class="main-tier__cost">{ price.NormalFee.UsdCost }</div>
+								<div class="main-tier__time">{ price.NormalFee.TimeEstimate }</div>
+							</div>
+							<div class="price-tier--side">
+								<span class="price-label">High</span>
+								<span class="price-value-small">{ price.HighFee.Fee }</span>
+								<span class="price-cost-small">{ price.HighFee.UsdCost }</span>
+							</div>
+						</div>
+					</div>
+				}
+			</div>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p class="widget-error-message">Could not fetch gas prices.</p>
+				<p class="widget-error-detail" title={ data.FetchError }>{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="gas-loading-state">
+				<div class="spinner"></div>
+				<p>Loading prices...</p>
+			</div>
+		}
+	</div>
+}

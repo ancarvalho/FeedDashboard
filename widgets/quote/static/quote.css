@@ -1,0 +1,45 @@
+.quote-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.quote-blockquote {
+  margin: 0;
+  padding: var(--spacing-2);
+  border-left: 3px solid var(--accent);
+  background-color: hsla(var(--base-200) / 0.5);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.quote-text {
+  font-size: var(--font-size-base);
+  font-style: italic;
+  color: hsl(
+    var(--color-base-content-h) var(--color-base-content-s)
+      var(--color-base-content-l)
+  );
+  margin-bottom: var(--spacing-2);
+}
+
+.quote-author {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+  color: hsla(var(--base-content) / 0.7);
+  text-align: right;
+}
+
+.quote-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: hsla(var(--base-content) / 0.5);
+}
+
+.quote-refresh-button-container {
+  justify-content: center;
+  padding-top: var(--spacing-3);
+}

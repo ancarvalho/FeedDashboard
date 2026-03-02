@@ -1,0 +1,288 @@
+/* --- Device Control Widget --- */
+.device-control-widget {
+    display: flex;
+    flex-direction: column;
+}
+
+.device-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.device-item-card {
+    background: var(--base-100);
+    border: 1px solid var(--base-300);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.device-item-card:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+.device-item-main {
+    display: flex;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    align-items: center;
+}
+
+.device-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--primary);
+    color: var(--primary-content);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.device-avatar .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.device-item-info {
+    flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.device-item-name {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.device-item-meta {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 4px;
+}
+
+.device-meta-separator {
+    opacity: 0.5;
+}
+
+.device-item-status {
+    flex-shrink: 0;
+}
+
+.status-badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.status-badge.active {
+    background-color: hsla(var(--success-h), var(--success-s), var(--success-l), 0.1);
+    color: var(--success);
+}
+
+.status-badge.paused {
+    background-color: hsla(var(--warning-h), var(--warning-s), var(--warning-l), 0.1);
+    color: var(--warning);
+}
+
+.device-item-actions {
+    background: hsla(var(--base-content) / 0.03);
+    border-top: 1px solid var(--base-300);
+    padding: var(--spacing-2);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.device-action-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+}
+
+.device-action-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+    margin-right: 4px;
+}
+
+.device-action-buttons {
+    display: flex;
+    gap: var(--spacing-1);
+}
+
+/* --- Remote Control Unified Menu --- */
+.remote-menu-popover {
+  background-color: var(--base-100);
+  border: 1px solid var(--base-300);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  min-width: 220px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 100005;
+}
+
+.remote-menu-popover.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.remote-menu-header {
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary);
+  background-color: hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.05);
+  border-bottom: 1px solid var(--base-300);
+  letter-spacing: 0.1em;
+}
+
+.remote-menu-item {
+  padding: var(--spacing-3) var(--spacing-4);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--base-content);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: 100%;
+}
+
+.remote-menu-item:hover {
+  background-color: hsla(var(--base-content) / 0.05);
+  padding-left: var(--spacing-5);
+}
+
+.remote-menu-item.local-device-opt {
+  border-bottom: 1px solid var(--base-200);
+  background-color: hsla(var(--base-content) / 0.02);
+}
+
+.device-info-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.remote-menu-item .device-name {
+  font-weight: 600;
+}
+
+.remote-menu-item .device-hint {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.remote-menu-item svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  opacity: 0.7;
+  color: var(--primary);
+}
+
+.remote-menu-item:hover svg {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Mobile Bottom Sheet Mode */
+@media (max-width: 640px) {
+  .remote-menu-popover {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transform: translateY(100%);
+    min-width: 0;
+    max-height: 70vh;
+  }
+
+  .remote-menu-popover.is-visible {
+    transform: translateY(0);
+  }
+
+  .remote-menu-item {
+    padding: var(--spacing-4);
+    font-size: var(--font-size-base);
+  }
+
+  .remote-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .remote-menu-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* --- Remote Control Attention Effects --- */
+.focus-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: var(--primary);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.focus-overlay.active {
+    animation: focus-flash 2s ease-out;
+}
+
+body.drawing-attention {
+    animation: body-pulse 1s infinite alternate;
+}
+
+@keyframes body-pulse {
+    from { box-shadow: inset 0 0 0 0 var(--primary); }
+    to { box-shadow: inset 0 0 100px 0 hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.3); }
+}
+
+@keyframes focus-flash {
+    0% { opacity: 0; }
+    10% { opacity: 0.4; }
+    20% { opacity: 0; }
+    30% { opacity: 0.4; }
+    100% { opacity: 0; }
+}

@@ -1,0 +1,54 @@
+package bookmarks
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ BookmarksWidgetTemplate(widgetID string, data BookmarksData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content bookmarks-content">
+		if data.Title != "" {
+			<h4 class="bookmarks-title">{ data.Title }</h4>
+		}
+		<ul class="bookmarks-list">
+			if len(data.Items) == 0 {
+				<li class="bookmarks-empty-state">No bookmarks yet.</li>
+			}
+			for _, item := range data.Items {
+				<li class="bookmark-item">
+					<a href={ templ.SafeURL(item.URL) } target="_blank" rel="noopener noreferrer" class="bookmark-link" title={ item.Title + "\n" + item.URL }>
+						<span class="bookmark-favicon">
+							if item.FaviconURL != "" {
+								<img src={ item.FaviconURL } alt="" loading="lazy"/>
+							} else {
+								@icons.BookmarkStar("icon-sm")
+							}
+						</span>
+						<span class="bookmark-title">{ item.Title }</span>
+					</a>
+					<div class="bookmark-item-controls editing-controls">
+						<form hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_bookmark", widgetID) } hx-swap="none">
+							<input type="hidden" name="bookmarkID" value={ item.ID }/>
+							<button type="submit" class="btn-delete" title="Delete Bookmark">
+								@icons.Close("icon-xs")
+							</button>
+						</form>
+					</div>
+				</li>
+			}
+		</ul>
+		<button type="button" class="btn btn-primary add-bookmark-btn" data-bookmark-action="show-add-form">
+			@icons.Plus("icon")
+		</button>
+		<div class="bookmarks-footer">
+			<form class="bookmark-add-form" hx-post={ fmt.Sprintf("/widgets/%s/interact/add_bookmark", widgetID) } hx-swap="none">
+				<input type="text" name="title" class="input-form input-sm" placeholder="Title" required autocomplete="off"/>
+				<input type="text" name="url" class="input-form input-sm" placeholder="example.com" required autocomplete="off"/>
+				<div class="bookmark-add-actions">
+					<button type="button" class="btn btn-ghost btn-sm" data-bookmark-action="hide-add-form">Cancel</button>
+					<button type="submit" class="btn btn-primary btn-sm">Save</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

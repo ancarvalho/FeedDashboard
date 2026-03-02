@@ -1,0 +1,89 @@
+.epic-games-content {
+  padding: var(--spacing-3);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.games-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.games-section-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-bold);
+  border-bottom: 1px solid var(--base-300);
+  padding-bottom: var(--spacing-2);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--base-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--base-content);
+  box-shadow: var(--shadow);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.game-card-image-wrapper {
+  position: relative;
+}
+
+.game-card-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.game-card-badge {
+  position: absolute;
+  top: var(--spacing-2);
+  left: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-bold);
+  border-radius: var(--radius-md);
+  color: var(--primary-content);
+}
+
+.game-card-badge.free-now {
+  background-color: var(--success);
+}
+
+.game-card-badge.coming-soon {
+  background-color: var(--info);
+}
+
+.game-card-body {
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.game-card-title {
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--spacing-1);
+}
+
+.game-card-dates {
+  font-size: var(--font-size-sm);
+  color: hsla(var(--base-content) / 0.7);
+  margin-top: auto; /* Pushes dates to the bottom */
+}

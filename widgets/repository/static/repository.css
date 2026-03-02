@@ -1,0 +1,107 @@
+.repository-content {
+  font-size: var(--font-size-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.repo-header {
+  padding-bottom: var(--spacing-2);
+  border-bottom: 1px solid var(--base-300);
+}
+
+.repo-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-semibold);
+  color: var(--primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.repo-title:hover {
+  text-decoration: underline;
+}
+.repo-title .icon {
+  width: 1em;
+  height: 1em;
+}
+
+.repo-stats {
+  list-style: none;
+  padding: 0;
+  margin: var(--spacing-1) 0 0 0;
+  display: flex;
+  gap: var(--spacing-4);
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+}
+.repo-stats li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.repo-section {
+  padding-top: var(--spacing-2);
+}
+
+.repo-section-link {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+  color: var(--base-content);
+  text-decoration: none;
+  display: block;
+  margin-bottom: var(--spacing-2);
+}
+.repo-section-link:hover {
+  color: var(--primary);
+}
+.repo-section-link .count {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-medium);
+  color: hsla(var(--base-content) / 0.6);
+  margin-left: var(--spacing-1);
+}
+
+.repo-item-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-1) var(--spacing-3);
+  font-size: var(--font-size-xs);
+  min-width: 0;
+}
+
+.repo-time-list,
+.repo-title-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.repo-time-list {
+  color: hsla(var(--base-content) / 0.6);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.repo-title-list {
+  min-width: 0;
+}
+
+.repo-title-list a {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--base-content);
+  text-decoration: none;
+  transition: color 150ms ease-in-out;
+}
+.repo-title-list a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}

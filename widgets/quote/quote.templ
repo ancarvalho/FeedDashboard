@@ -1,0 +1,40 @@
+package quote
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ QuoteWidgetTemplate(widgetID string, data QuoteData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content quote-content"
+	>
+		if data.Quote != "" {
+			<blockquote class="quote-blockquote">
+				<p class="quote-text">“{ data.Quote }”</p>
+				<footer class="quote-author">— { data.Author }</footer>
+			</blockquote>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				@icons.ExclamationTriangle("icon-md")
+				<p class="widget-error-message">Could not fetch quote.</p>
+			</div>
+		} else {
+			<div class="quote-loading-state">
+				<div class="spinner"></div>
+				<p>Loading quote...</p>
+			</div>
+		}
+		<div class="editing-controls quote-refresh-button-container">
+			<button
+				class="btn btn-secondary btn-xs"
+				title="Fetch a new quote now"
+				hx-post={ fmt.Sprintf("/widgets/%s/interact/refresh_quote", widgetID) }
+			>
+				@icons.Palette("icon-sm")
+				New Quote
+			</button>
+		</div>
+	</div>
+}

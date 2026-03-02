@@ -1,0 +1,208 @@
+package deals
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+func formatPrice(price float64) string {
+	if price == 0 {
+		return "Grátis"
+	}
+	return fmt.Sprintf("R$ %.2f", price)
+}
+
+func formatOldPrice(price float64) string {
+	if price == 0 {
+		return ""
+	}
+	return fmt.Sprintf("R$ %.2f", price)
+}
+
+templ DealsWidgetTemplate(widgetID string, data DealsData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content deals-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.DisplayLimit) }
+	>
+		<button
+			class="btn-floating-action"
+			title="Manage Tracked Keywords"
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/show_tracking_manager", widgetID) }
+			hx-target="#modal-content"
+			hx-swap="innerHTML"
+		>
+			@icons.Heart("icon-sm")
+		</button>
+		if len(data.Deals) > 0 {
+			if data.Style == "horizontal-carousel" {
+				@HorizontalCarousel(widgetID, data)
+			} else {
+				@VerticalList(widgetID, data)
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load deals.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading deals...</p>
+			</div>
+		}
+	</div>
+}
+
+templ VerticalList(widgetID string, data DealsData) {
+	<div class="deals-list-container" data-collapsible-list id={ "deals-list-" + widgetID } data-max-items={ fmt.Sprint(data.DisplayLimit) }>
+		for i, deal := range data.Deals {
+			@DealItem(widgetID, deal, i)
+		}
+	</div>
+	if len(data.Deals) > data.DisplayLimit {
+		<div class="deals-footer-actions">
+			<button
+				type="button"
+				class="btn btn-ghost btn-xs show-more-btn"
+				data-collapse-toggle
+			></button>
+		</div>
+	}
+}
+
+templ DealItem(widgetID string, deal DealInfo, index int) {
+	<a
+		href={ templ.URL(deal.SourceUrl) }
+		target="_blank"
+		rel="noopener noreferrer"
+		class={ "deals-list-item", templ.KV("is-tracked", deal.IsTracked) }
+		data-item-index={ fmt.Sprint(index) }
+		data-deal-id={ deal.ID }
+	>
+		<img src={ deal.ImageUrl } alt={ deal.Title } class="deals-list-item__image" loading="lazy"/>
+		<div class="deals-list-item__body">
+			<div class="deals-title-row">
+				<p class="deals-list-item__title" title={ deal.Title }>{ deal.Title }</p>
+				if deal.IsTracked {
+					<span class="deals-tracked-badge">MATCH</span>
+				}
+			</div>
+			<div class="deals-list-item__meta">
+				<div class="deals-vertical-pricing">
+					if deal.OldPrice > deal.Price {
+						<span class="deals-old-price">{ formatOldPrice(deal.OldPrice) }</span>
+					}
+					<div class="deals-price-row">
+						<span class="deals-price">{ formatPrice(deal.Price) }</span>
+					</div>
+				</div>
+				<div class="deals-vertical-meta-right">
+					<div class="deals-actions-row">
+						<span class="deals-time" data-created-at={ fmt.Sprintf("%d", deal.PostedAt) }>{ utils.FormatTimeElapsedUnix(deal.PostedAt) }</span>
+					</div>
+					<span class="deals-store">
+						if deal.StoreLogoUrl != "" {
+							<img src={ deal.StoreLogoUrl } alt={ deal.StoreName } class="deals-store-logo"/>
+						}
+						{ deal.StoreName }
+					</span>
+				</div>
+			</div>
+		</div>
+	</a>
+}
+
+templ HorizontalCarousel(widgetID string, data DealsData) {
+	<div class="deals-carousel-container" id={ "deals-carousel-" + widgetID } data-max-items={ fmt.Sprint(data.DisplayLimit) }>
+		for _, deal := range data.Deals {
+			@CarouselItem(deal)
+		}
+	</div>
+}
+
+templ CarouselItem(deal DealInfo) {
+	<a
+		href={ templ.URL(deal.SourceUrl) }
+		target="_blank"
+		rel="noopener noreferrer"
+		class={ "deals-card", templ.KV("is-tracked", deal.IsTracked) }
+		data-deal-id={ deal.ID }
+	>
+		<div class="deals-card__image-container">
+			<img src={ deal.ImageUrl } alt={ deal.Title } class="deals-card__image" loading="lazy"/>
+			if deal.IsTracked {
+				<span class="deals-tracked-badge-overlay">MATCH</span>
+			}
+		</div>
+		<div class="deals-card__body">
+			<p class="deals-card__title" title={ deal.Title }>{ deal.Title }</p>
+			<div class="deals-card__footer">
+				<div class="deals-card__time_store">
+					<span class="deals-time" data-created-at={ fmt.Sprintf("%d", deal.PostedAt) }>{ utils.FormatTimeElapsedUnix(deal.PostedAt) }</span>
+					<span class="deals-store">
+						if deal.StoreLogoUrl != "" {
+							<img src={ deal.StoreLogoUrl } alt={ deal.StoreName } class="deals-store-logo"/>
+						}
+					</span>
+				</div>
+				<div class="deals-pricing">
+					if deal.OldPrice > deal.Price {
+						<span class="deals-old-price">{ formatOldPrice(deal.OldPrice) }</span>
+					}
+					<span class="deals-price">{ formatPrice(deal.Price) }</span>
+				</div>
+			</div>
+		</div>
+	</a>
+}
+
+templ PriceTrend(history []float64) {
+}
+
+templ TrackingManagerModal(widgetID string, tracked map[string]int64) {
+	<div class="tracking-manager-body">
+		<form
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/add_tracked_keyword", widgetID) }
+			hx-target="#modal-content"
+			hx-swap="innerHTML"
+			class="tracking-manager__form"
+		>
+			<div class="form-group">
+				<label class="tracking-modal__section-title">Add Keyword to Track</label>
+				<div class="tracking-manager__input-group">
+					<input type="text" name="item" class="input-form" placeholder="e.g. iphone, ps5, notebook..." required/>
+					<button type="submit" class="btn btn-primary">Add</button>
+				</div>
+			</div>
+		</form>
+		<label class="tracking-modal__section-title">Currently Tracking</label>
+		if len(tracked) == 0 {
+			<div class="tracking-manager-empty">
+				No keywords tracked yet.
+			</div>
+		} else {
+			<div class="tracking-manager__list">
+				for keyword, addedAt := range tracked {
+					<div class="tracking-item">
+						<div class="tracking-item__info">
+							<span class="tracking-item__name">{ keyword }</span>
+							<span class="tracking-item__timestamp" data-created-at={ fmt.Sprintf("%d", addedAt) }>{ utils.FormatTimeElapsedUnix(addedAt) }</span>
+						</div>
+						<button
+							class="btn btn-ghost btn-xs text-error"
+							hx-post={ fmt.Sprintf("/widgets/%s/interact/remove_tracked_keyword", widgetID) }
+							hx-vals={ fmt.Sprintf(`{"item": %q}`, keyword) }
+							hx-target="#modal-content"
+							hx-swap="innerHTML"
+						>
+							@icons.Trash("icon-xs")
+						</button>
+					</div>
+				}
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,219 @@
+package crypto
+
+import (
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+func formatCryptoPrice(price float64) string {
+	if price < 0.01 {
+		return fmt.Sprintf("%.6f", price)
+	}
+	if price < 1.0 {
+		return fmt.Sprintf("%.4f", price)
+	}
+	return fmt.Sprintf("%.2f", price)
+}
+
+func formatLargeNumber(num float64) string {
+	if num >= 1_000_000_000 {
+		return fmt.Sprintf("%.2fB", num/1_000_000_000)
+	}
+	if num >= 1_000_000 {
+		return fmt.Sprintf("%.2fM", num/1_000_000)
+	}
+	if num >= 1_000 {
+		return fmt.Sprintf("%.1fK", num/1_000)
+	}
+	return fmt.Sprintf("%.0f", num)
+}
+
+templ CryptoWidgetTemplate(widgetID string, data CryptoData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content crypto-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Coins) > 0 {
+			<ul class="crypto-list" data-collapsible-list>
+				for i, coin := range data.Coins {
+					<li
+						class="crypto-item clickable"
+						data-item-index={ fmt.Sprintf("%d", i) }
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/show_track_modal?symbol=%s", widgetID, coin.Symbol) }
+						hx-target="#modal-content"
+						hx-swap="innerHTML"
+					>
+						<div class="crypto-item__identity">
+							<img src={ coin.IconURL } class="crypto-item__icon" alt={ coin.BaseAsset } loading="lazy" onerror="this.style.display='none'"/>
+							<div class="crypto-item__names">
+								<span class="crypto-item__symbol">
+									{ coin.BaseAsset }
+									if len(coin.Alerts) > 0 {
+										<span class="crypto-item__alert-badge" title={ fmt.Sprintf("%d alert(s) set", len(coin.Alerts)) }>!</span>
+									}
+								</span>
+								<span class="crypto-item__name">{ coin.QuoteAsset }</span>
+							</div>
+						</div>
+						<div class="crypto-item__chart">
+							if coin.ChartSVG != "" {
+								<svg
+									viewBox="0 0 104 40"
+									class={ templ.KV("positive", coin.Change24h > 0), templ.KV("negative", coin.Change24h < 0) }
+								>
+									<polyline
+										fill="none"
+										stroke="var(--secondary)"
+										stroke-linejoin="round"
+										stroke-width="1.5px"
+										vector-effect="non-scaling-stroke"
+										points={ coin.ChartSVG }
+									></polyline>
+								</svg>
+							}
+						</div>
+						<div class="crypto-item__stats">
+							<span class="crypto-item__price">{ formatCryptoPrice(coin.Price) }</span>
+							<span class={ "crypto-item__change", templ.KV("positive", coin.Change24h > 0), templ.KV("negative", coin.Change24h < 0) }>
+								{ fmt.Sprintf("%+.2f%%", coin.Change24h) }
+							</span>
+						</div>
+					</li>
+				}
+			</ul>
+			if len(data.Coins) >  data.CollapseAfter {
+				<div class="markets-footer-actions">
+					<button type="button" class="btn btn-ghost btn-xs" data-collapse-toggle></button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load crypto data.</p>
+				<p class="error-details" title={ data.FetchError }>{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading prices...</p>
+			</div>
+		}
+	</div>
+}
+
+templ PriceTrackingModal(widgetID string, coin CryptoInfo) {
+	<div class="tracking-modal">
+		<div class="tracking-modal__header">
+			<div class="tracking-modal__asset-info">
+				<img src={ coin.IconURL } class="tracking-modal__icon" alt={ coin.BaseAsset } onerror="this.style.display='none'"/>
+				<div class="tracking-modal__names">
+					<h3 class="tracking-modal__title">{ coin.BaseAsset }</h3>
+					<span class="tracking-modal__subtitle">{ coin.QuoteAsset } • { coin.Source }</span>
+				</div>
+			</div>
+			<div class="tracking-modal__price-info">
+				<div class="tracking-modal__current-price">{ formatCryptoPrice(coin.Price) }</div>
+				<div class={ "tracking-modal__change", templ.KV("positive", coin.Change24h > 0), templ.KV("negative", coin.Change24h < 0) }>
+					{ fmt.Sprintf("%+.2f%%", coin.Change24h) }
+				</div>
+			</div>
+		</div>
+		<div class="tracking-modal__chart">
+			if coin.ChartSVG != "" {
+				<svg
+					viewBox="0 0 104 40"
+					preserveAspectRatio="none"
+					class={ templ.KV("positive", coin.Change24h > 0), templ.KV("negative", coin.Change24h < 0) }
+				>
+					<polyline
+						fill="none"
+						stroke="currentColor"
+						stroke-linejoin="round"
+						stroke-width="1px"
+						vector-effect="non-scaling-stroke"
+						points={ coin.ChartSVG }
+					></polyline>
+				</svg>
+			} else {
+				<div class="spinner"></div>
+			}
+		</div>
+		<div class="tracking-modal__content">
+			<section class="tracking-modal__section">
+				<label class="tracking-modal__section-title">Set Price Alert</label>
+				<form
+					hx-post={ fmt.Sprintf("/widgets/%s/interact/add_alert", widgetID) }
+					hx-target="#modal-content"
+					hx-swap="innerHTML"
+					class="form-stack"
+				>
+					<input type="hidden" name="symbol" value={ coin.Symbol }/>
+					<div class="form-grid form-grid-2">
+						<div class="form-group">
+							<label>Alert Type</label>
+							<select name="type" class="select-form">
+								<option value="above">Price Rises Above</option>
+								<option value="below">Price Falls Below</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Target Price</label>
+							<input type="number" step="any" name="target_price" class="input-form" placeholder={ fmt.Sprintf("%.2f", coin.Price) } required/>
+						</div>
+					</div>
+					<div class="form-group">
+						<label>Frequency</label>
+						<select name="frequency" class="select-form">
+							<option value="once">Once</option>
+							<option value="daily">Daily</option>
+							<option value="weekly">Weekly</option>
+							<option value="monthly">Monthly</option>
+						</select>
+					</div>
+					<button type="submit" class="btn btn-primary btn-full">
+						Create Alert
+					</button>
+				</form>
+			</section>
+			if len(coin.Alerts) > 0 {
+				<section class="tracking-modal__section">
+					<label class="tracking-modal__section-title">Active Alerts</label>
+					<div class="list-stack">
+						for _, alert := range coin.Alerts {
+							<div class="alert-card">
+								<div class="alert-card__info">
+									<div class={ "alert-card__indicator", templ.KV("above", alert.Type == "above"), templ.KV("below", alert.Type == "below") }></div>
+									<div class="alert-card__details">
+										<span class="alert-card__condition">
+											if alert.Type == "above" {
+												Above
+											} else {
+												Below
+											}
+											{ fmt.Sprint(alert.TargetPrice) }
+											<span class="alert-card__frequency">({ alert.Frequency })</span>
+										</span>
+										if alert.LastTriggered != 0 {
+											<span class="alert-card__timestamp" data-utc-time={ fmt.Sprintf("%d", alert.LastTriggered) }>Triggered: { utils.FormatTimeElapsedUnix(alert.LastTriggered) }</span>
+										}
+									</div>
+								</div>
+								<button
+									class="btn btn-ghost btn-xs text-error"
+									hx-post={ fmt.Sprintf("/widgets/%s/interact/remove_alert", widgetID) }
+									hx-vals={ fmt.Sprintf(`{"symbol": "%s", "alert_id": "%s"}`, coin.Symbol, alert.ID) }
+									hx-target="#modal-content"
+									hx-swap="innerHTML"
+									hx-confirm="Delete this alert?"
+								>
+									Remove
+								</button>
+							</div>
+						}
+					</div>
+				</section>
+			}
+		</div>
+	</div>
+}

@@ -1,0 +1,162 @@
+package clock
+
+import (
+	"encoding/json"
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"strings"
+	"time"
+)
+
+func getAlarmsJSON(alarms []AlarmItem) string {
+	if alarms == nil {
+		return "[]"
+	}
+	b, err := json.Marshal(alarms)
+	if err != nil {
+		return "[]"
+	}
+	return string(b)
+}
+
+templ ClockWidgetTemplate(widgetID string, data ClockData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content clock-widget-container"
+		data-widget-id={ widgetID }
+		data-timezone={ data.Timezone }
+		data-format={ data.Format }
+		data-alarms={ getAlarmsJSON(data.Alarms) }
+	>
+		<div class="clock-view-panels">
+			<div class="clock-view-panel clock-content active" data-view="clock">
+				@ClockDisplay(data)
+			</div>
+			<div class="clock-view-panel timer-content" data-view="timer">
+				@TimerDisplay()
+			</div>
+			<div class="clock-view-panel alarms-content" data-view="alarms">
+				@AlarmsDisplay(widgetID, data.Alarms)
+			</div>
+		</div>
+		<div class="clock-bottom-bar">
+			<button class="clock-bar-button active" data-view-target="clock" title="Clock">
+				@icons.Icon("tabler:clock", "icon")
+			</button>
+			<button class="clock-bar-button" data-view-target="timer" title="Timer">
+				@icons.Icon("tabler:hourglass", "icon")
+			</button>
+			<button class="clock-bar-button" data-view-target="alarms" title="Alarms">
+				@icons.Icon("tabler:alarm", "icon")
+			</button>
+		</div>
+		<audio class="clock-widget-sound" src="/static/sounds/alert.mp3" preload="auto"></audio>
+	</div>
+}
+
+templ ClockDisplay(data ClockData) {
+	<div class="clock-time" data-role="time">
+		{ initialTime(data.Timezone, data.Format) }
+	</div>
+	<div class="clock-date" data-role="date">
+		{ initialDate(data.Timezone, data.Format) }
+	</div>
+	if data.Timezone != "Local" && data.Timezone != "" {
+		<div class="clock-timezone">
+			{ strings.ReplaceAll(data.Timezone, "_", " ") }
+		</div>
+	}
+}
+
+templ TimerDisplay() {
+	<div class="timer-display" data-role="timer-display">00:00:00</div>
+	<div class="timer-inputs">
+		<input type="number" data-role="timer-hours" placeholder="HH" min="0" max="99" class="input-form input-xs"/>
+		<span>:</span>
+		<input type="number" data-role="timer-minutes" placeholder="MM" min="0" max="59" class="input-form input-xs"/>
+		<span>:</span>
+		<input type="number" data-role="timer-seconds" placeholder="SS" min="0" max="59" class="input-form input-xs"/>
+	</div>
+	<div class="timer-controls">
+		<button class="btn btn-primary btn-sm" data-role="timer-start">Start</button>
+		<button class="btn btn-secondary btn-sm hidden" data-role="timer-pause">Pause</button>
+		<button class="btn btn-ghost btn-sm" data-role="timer-reset">Reset</button>
+	</div>
+}
+
+templ AlarmsDisplay(widgetID string, alarms []AlarmItem) {
+	<ul class="alarms-list" data-role="alarms-list">
+		if len(alarms) == 0 {
+			<li class="alarms-empty-state">No alarms set.</li>
+		}
+		for _, alarm := range alarms {
+			<li class="alarm-item" data-id={ alarm.ID }>
+				<div class="alarm-details">
+					<span class="alarm-time">{ alarm.Time }</span>
+					<span class="alarm-label">{ alarm.Label }</span>
+				</div>
+				<div class="alarm-controls">
+					<button
+						class="btn btn-ghost btn-xs"
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_alarm?alarm_id=%s", widgetID, alarm.ID) }
+						hx-swap="none"
+						title="Toggle Alarm"
+					>
+						if alarm.Enabled {
+							@icons.Icon("tabler:bell", "icon-sm")
+						} else {
+							@icons.Icon("tabler:bell-off", "icon-sm")
+						}
+					</button>
+					<button
+						class="btn btn-error-outline btn-xs"
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_alarm?alarm_id=%s", widgetID, alarm.ID) }
+						hx-swap="none"
+						title="Delete Alarm"
+					>
+						@icons.Trash("icon-sm")
+					</button>
+				</div>
+			</li>
+		}
+	</ul>
+	<form
+		class="alarm-form"
+		hx-post={ fmt.Sprintf("/widgets/%s/interact/add_alarm", widgetID) }
+		hx-swap="none"
+		_="on htmx:afterRequest reset() me"
+	>
+		<input type="time" name="time" required class="input-form input-xs"/>
+		<input type="text" name="label" placeholder="Label" class="input-form input-xs"/>
+		<button type="submit" class="btn btn-primary btn-xs">Add</button>
+	</form>
+}
+
+func initialTime(timezoneStr string, formatStr string) string {
+	loc, err := time.LoadLocation(timezoneStr)
+	if err != nil || timezoneStr == "Local" {
+		loc = time.Local
+	}
+	now := time.Now().In(loc)
+	layout := "3:04:05 PM"
+	if strings.Contains(formatStr, "24h") {
+		layout = "15:04:05"
+		if strings.Contains(formatStr, "no_seconds") {
+			layout = "15:04"
+		}
+	} else {
+		if strings.Contains(formatStr, "no_seconds") {
+			layout = "3:04 PM"
+		}
+	}
+	return now.Format(layout)
+}
+
+func initialDate(timezoneStr string, formatStr string) string {
+	loc, err := time.LoadLocation(timezoneStr)
+	if err != nil || timezoneStr == "Local" {
+		loc = time.Local
+	}
+	now := time.Now().In(loc)
+	return now.Format("Mon, Jan 2, 2006")
+}

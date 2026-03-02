@@ -1,0 +1,225 @@
+package markets
+
+import (
+	"FeedDashboard/utils"
+	"fmt"
+	"strings"
+)
+
+func formatCurrency(v float64) string {
+	s := fmt.Sprintf("%.2f", v)
+	intPart, decPart, _ := strings.Cut(s, ".")
+	withCommas := addCommas(intPart)
+	return withCommas + "." + decPart
+}
+
+func addCommas(s string) string {
+	n := len(s)
+	if n <= 3 {
+		return s
+	}
+	return addCommas(s[:n-3]) + "," + s[n-3:]
+}
+
+templ MarketsWidgetTemplate(widgetID string, data MarketsData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content markets-widget-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Markets) > 0 {
+			<div class="markets-list" data-collapsible-list>
+				for i, market := range data.Markets {
+					<div
+						class="market-row clickable"
+						data-item-index={ fmt.Sprintf("%d", i) }
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/show_track_modal?symbol=%s", widgetID, market.Symbol) }
+						hx-target="#modal-content"
+						hx-swap="innerHTML"
+					>
+						<div class="market-row__info">
+							<a
+								if market.SymbolLink != "" {
+									href={ templ.SafeURL(market.SymbolLink) }
+									target="_blank"
+									rel="noreferrer"
+								}
+								class="market-info__symbol"
+								onclick="event.stopPropagation()"
+							>
+								{ market.Symbol }
+								if len(market.Alerts) > 0 {
+									<span class="market-item__alert-badge" title={ fmt.Sprintf("%d alert(s) set", len(market.Alerts)) }>!</span>
+								}
+							</a>
+							<div class="market-info__name">{ market.Name }</div>
+						</div>
+						<a
+							class="market-row__chart"
+							if market.ChartLink != "" {
+								target="_blank"
+								rel="noreferrer"
+							}
+							onclick="event.stopPropagation()"
+						>
+							<svg viewBox="0 0 100 50">
+								<polyline
+									fill="none"
+									stroke="var(--secondary)"
+									stroke-linejoin="round"
+									stroke-width="1.5px"
+									points={ market.SvgChartPoints }
+									vector-effect="non-scaling-stroke"
+								></polyline>
+							</svg>
+						</a>
+						<div class="market-row__values">
+							<div
+								class={
+									"market-values__change",
+									templ.KV("market-values__change--positive", market.PercentChange > 0),
+									templ.KV("market-values__change--negative", market.PercentChange < 0),
+								}
+							>{ fmt.Sprintf("%+.2f%%", market.PercentChange) }</div>
+							<div class="market-values__price">{ market.Currency }{ formatCurrency(market.Price) }</div>
+						</div>
+					</div>
+				}
+			</div>
+			if len(data.Markets) >  data.CollapseAfter {
+				<div class="markets-footer-actions">
+					<button type="button" class="btn btn-ghost btn-xs" data-collapse-toggle></button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load market data.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading market data...</p>
+			</div>
+		}
+	</div>
+}
+
+templ PriceTrackingModal(widgetID string, market MarketInfo) {
+	<div class="tracking-modal">
+		<div class="tracking-modal__header">
+			<div class="tracking-modal__asset-info">
+				<div class="tracking-modal__avatar">
+					{ market.Symbol[:1] }
+				</div>
+				<div class="tracking-modal__names">
+					<h3 class="tracking-modal__title">{ market.Symbol }</h3>
+					<span class="tracking-modal__subtitle">{ market.Name }</span>
+				</div>
+			</div>
+			<div class="tracking-modal__price-info">
+				<div class="tracking-modal__current-price">{ market.Currency }{ formatCurrency(market.Price) }</div>
+				<div class={ "tracking-modal__change", templ.KV("positive", market.PercentChange > 0), templ.KV("negative", market.PercentChange < 0) }>
+					{ fmt.Sprintf("%+.2f%%", market.PercentChange) }
+				</div>
+			</div>
+		</div>
+		<div class="tracking-modal__chart">
+			if market.SvgChartPoints != "" {
+				<svg
+					viewBox="0 0 100 50"
+					preserveAspectRatio="none"
+					class={ templ.KV("positive", market.PercentChange > 0), templ.KV("negative", market.PercentChange < 0) }
+				>
+					<polyline
+						fill="none"
+						stroke="currentColor"
+						stroke-linejoin="round"
+						stroke-width="1px"
+						vector-effect="non-scaling-stroke"
+						points={ market.SvgChartPoints }
+					></polyline>
+				</svg>
+			} else {
+				<div class="spinner"></div>
+			}
+		</div>
+		<div class="tracking-modal__content">
+			<section class="tracking-modal__section">
+				<label class="tracking-modal__section-title">Set Price Alert</label>
+				<form
+					hx-post={ fmt.Sprintf("/widgets/%s/interact/add_alert", widgetID) }
+					hx-target="#modal-content"
+					hx-swap="innerHTML"
+					class="form-stack"
+				>
+					<input type="hidden" name="symbol" value={ market.Symbol }/>
+					<div class="form-grid form-grid-2">
+						<div class="form-group">
+							<label>Alert Type</label>
+							<select name="type" class="select-form">
+								<option value="above">Price Rises Above</option>
+								<option value="below">Price Falls Below</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Target Price</label>
+							<input type="number" step="any" name="target_price" class="input-form" placeholder={ fmt.Sprintf("%.2f", market.Price) } required/>
+						</div>
+					</div>
+					<div class="form-group">
+						<label>Frequency</label>
+						<select name="frequency" class="select-form">
+							<option value="once">Once</option>
+							<option value="daily">Daily</option>
+							<option value="weekly">Weekly</option>
+							<option value="monthly">Monthly</option>
+						</select>
+					</div>
+					<button type="submit" class="btn btn-primary btn-full">
+						Create Alert
+					</button>
+				</form>
+			</section>
+			if len(market.Alerts) > 0 {
+				<section class="tracking-modal__section">
+					<label class="tracking-modal__section-title">Active Alerts</label>
+					<div class="list-stack">
+						for _, alert := range market.Alerts {
+							<div class="alert-card">
+								<div class="alert-card__info">
+									<div class={ "alert-card__indicator", templ.KV("above", alert.Type == "above"), templ.KV("below", alert.Type == "below") }></div>
+									<div class="alert-card__details">
+										<span class="alert-card__condition">
+											if alert.Type == "above" {
+												Above
+											} else {
+												Below
+											}
+											{ fmt.Sprint(alert.TargetPrice) }
+											<span class="alert-card__frequency">({ alert.Frequency })</span>
+										</span>
+										if alert.LastTriggered != 0 {
+											<span class="alert-card__timestamp" data-utc-time={ fmt.Sprintf("%d", alert.LastTriggered) }>Triggered: { utils.FormatTimeElapsedUnix(alert.LastTriggered) }</span>
+										}
+									</div>
+								</div>
+								<button
+									class="btn btn-ghost btn-xs text-error"
+									hx-post={ fmt.Sprintf("/widgets/%s/interact/remove_alert", widgetID) }
+									hx-vals={ fmt.Sprintf(`{"symbol": "%s", "alert_id": "%s"}`, market.Symbol, alert.ID) }
+									hx-target="#modal-content"
+									hx-swap="innerHTML"
+									hx-confirm="Delete this alert?"
+								>
+									Remove
+								</button>
+							</div>
+						}
+					</div>
+				</section>
+			}
+		</div>
+	</div>
+}

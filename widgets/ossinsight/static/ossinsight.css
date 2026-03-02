@@ -1,0 +1,64 @@
+.oss-insight-content {
+  padding: var(--spacing-2);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.oss-repo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.oss-repo-item {
+  padding: var(--spacing-3) var(--spacing-2);
+  border-bottom: 1px solid var(--base-200);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.oss-repo-item:last-child {
+  border-bottom: none;
+}
+
+.oss-repo-item__name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-semibold);
+  color: var(--primary);
+  text-decoration: none;
+}
+.oss-repo-item__name:hover {
+  text-decoration: underline;
+}
+
+.oss-repo-item__description {
+  font-size: var(--font-size-sm);
+  color: hsla(var(--base-content) / 0.8);
+  margin-top: var(--spacing-1);
+}
+
+.oss-repo-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+}
+
+.oss-repo-item__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.oss-repo-item__language {
+  font-weight: var(--font-medium);
+}
+
+.oss-footer-actions {
+  margin-top: var(--spacing-2);
+  text-align: center;
+}

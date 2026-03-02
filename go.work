@@ -2,7 +2,44 @@ go 1.25.0
 
 use (
 	./core
+	./widgets/aircraft
 	./widgets/all
+	./widgets/basketball
+	./widgets/bookmarks
+	./widgets/calendar
+	./widgets/changedetection
+	./widgets/clock
+	./widgets/crypto
+	./widgets/cs-matches
+	./widgets/deals
+	./widgets/device_control
+	./widgets/dnsstats
+	./widgets/docker
+	./widgets/epicgames
+	./widgets/externalcontent
+	./widgets/gasprice
+	./widgets/group
+	./widgets/markets
+	./widgets/monitor
+	./widgets/notes
+	./widgets/ossinsight
+	./widgets/pomodoro
+	./widgets/quote
+	./widgets/reddit
+	./widgets/releases
+	./widgets/repository
+	./widgets/rssfeed
+	./widgets/search
+	./widgets/serverstats
+	./widgets/soccer
+	./widgets/speedtest
+	./widgets/steamspecials
+	./widgets/streams
+	./widgets/todo
+	./widgets/twitch
+	./widgets/videos
+	./widgets/weather
+	./widgets/zonelayout
 )
 
 replace (

@@ -1,0 +1,179 @@
+.clock-widget-container {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* This container will hold all the switchable views (clock, timer, alarms)
+   and will grow to fill the available space above the bottom bar. */
+.clock-view-panels {
+  flex-grow: 1;
+  display: flex; /* Use flexbox to manage the single active child */
+  flex-direction: column;
+  position: relative;
+  overflow: hidden; /* Hide panels that are animating out */
+}
+
+/* --- CRITICAL LAYOUT FIX --- */
+/* Each individual view panel. They are NOT absolutely positioned anymore.
+   They exist within the normal flex flow of the parent. */
+.clock-view-panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+
+  /* Manage visibility with display property, not opacity, to affect layout */
+  display: none;
+}
+
+/* Only the active panel is shown. */
+.clock-view-panel.active {
+  display: flex;
+}
+/* --- END OF FIX --- */
+
+/* The bottom navigation bar for the widget */
+.clock-bottom-bar {
+  flex-shrink: 0;
+  display: flex;
+  height: 50px;
+  border-top: 1px solid var(--base-200);
+  background-color: hsla(
+    var(--base-100-h),
+    var(--base-100-s),
+    var(--base-100-l),
+    0.5
+  );
+}
+
+.clock-bar-button {
+  flex-grow: 1;
+  background: none;
+  border: none;
+  border-top: 3px solid transparent;
+  color: hsla(var(--base-content) / 0.5);
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+.clock-bar-button:hover {
+  color: var(--base-content);
+  background-color: hsla(var(--base-content) / 0.05);
+}
+.clock-bar-button.active {
+  color: var(--primary);
+  border-top-color: var(--primary);
+}
+
+/* --- Clock View Specific Styles --- */
+.clock-time {
+  font-size: clamp(2rem, 12vw, 3rem);
+  font-weight: var(--font-bold);
+  color: var(--base-content);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.clock-date {
+  font-size: clamp(0.875rem, 4vw, 1.125rem);
+  font-weight: var(--font-medium);
+  color: hsla(var(--base-content) / 0.8);
+}
+.clock-timezone {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.6);
+  text-transform: uppercase;
+}
+
+/* --- Timer View Specific Styles --- */
+.timer-display {
+  font-size: clamp(2.5rem, 15vw, 3.5rem);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+}
+.timer-inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.timer-inputs input {
+  width: 4em;
+  text-align: center;
+  font-size: 1rem;
+}
+.timer-controls {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+/* --- Alarms View Specific Styles --- */
+.alarms-content {
+  justify-content: flex-start;
+  width: 100%;
+}
+.alarm-form {
+  display: flex;
+  gap: var(--spacing-2);
+  width: 100%;
+  flex-shrink: 0;
+  padding-bottom: var(--spacing-2);
+}
+.alarms-list {
+  list-style: none;
+  width: 100%;
+  padding: 0;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+.alarm-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-2) 0;
+  border-bottom: 1px solid var(--base-200);
+}
+.alarm-item.is-ringing {
+  background-color: hsla(var(--warning) / 0.2);
+  border-radius: var(--radius-md);
+  padding-left: var(--spacing-2);
+  padding-right: var(--spacing-2);
+}
+.alarm-details {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-3);
+  min-width: 0; /* Allow label to truncate */
+}
+.alarm-time {
+  font-size: 1.5rem;
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.alarm-label {
+  color: hsla(var(--base-content) / 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alarm-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  flex-shrink: 0;
+}
+.alarms-empty-state {
+  color: hsla(var(--base-content) / 0.6);
+  text-align: center;
+  padding-top: var(--spacing-4);
+}

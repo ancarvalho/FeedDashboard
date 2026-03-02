@@ -1,0 +1,89 @@
+package aircraft
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"math"
+)
+
+func formatAltitude(meters float64, units string) string {
+	if units == "imperial" {
+		feet := meters * 3.28084
+		return fmt.Sprintf("%d ft", int(math.Round(feet)))
+	}
+	return fmt.Sprintf("%d m", int(math.Round(meters)))
+}
+
+func formatVelocity(mps float64, units string) string {
+	if units == "imperial" {
+		mph := mps * 2.23694
+		return fmt.Sprintf("%d mph", int(math.Round(mph)))
+	}
+	kph := mps * 3.6
+	return fmt.Sprintf("%d km/h", int(math.Round(kph)))
+}
+
+templ AircraftWidgetTemplate(widgetID string, data AircraftData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content aircraft-content" 
+		data-collapse-container 
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Aircraft) > 0 {
+			<div class="aircraft-list" data-collapsible-list>
+				for i, craft := range data.Aircraft {
+					<div 
+						class={ "aircraft-item", templ.KV("collapsed-item", data.CollapseAfter > 0 && i >= data.CollapseAfter) } 
+						data-item-index={ fmt.Sprint(i) }
+						if data.CollapseAfter > 0 && i >= data.CollapseAfter {
+							style="display: none;"
+						}
+					>
+						<div class="aircraft-heading" { templ.Attributes{"style": fmt.Sprintf("transform: rotate(%fdeg);", craft.TrueTrack)}... }>
+							@icons.Icon("arrow-up", "icon")
+						</div>
+						<div class="aircraft-details">
+							<div class="aircraft-callsign">{ craft.Callsign }</div>
+							<div class="aircraft-country">{ craft.OriginCountry }</div>
+						</div>
+						<div class="aircraft-status">
+							if craft.OnGround {
+								<span class="status-ground">ON GROUND</span>
+							} else {
+								<div class="status-altitude">
+									if craft.VerticalRate > 1 {
+										<span class="vertical-indicator climbing">▲</span>
+									} else if craft.VerticalRate < -1 {
+										<span class="vertical-indicator descending">▼</span>
+									}
+									{ formatAltitude(craft.Altitude, data.Units) }
+								</div>
+								<div class="status-velocity">{ formatVelocity(craft.Velocity, data.Units) }</div>
+							}
+						</div>
+					</div>
+				}
+				if data.CollapseAfter > 0 && len(data.Aircraft) > data.CollapseAfter {
+					<div class="collapsible-footer">
+						<button class="btn btn-ghost btn-xs collapsible-toggle" data-collapse-toggle>
+							Show More
+						</button>
+					</div>
+				}
+			</div>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load aircraft data.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else if data.LastFetched == 0 {
+			<div class="loading-state">
+				<div class="spinner"></div>
+				<p>Scanning for nearby aircraft...</p>
+			</div>
+		} else {
+			<div class="empty-state">
+				<p>No aircraft detected in the specified area.</p>
+			</div>
+		}
+	</div>
+}

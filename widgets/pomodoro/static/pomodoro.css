@@ -1,0 +1,54 @@
+.pomodoro-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  transition: background-color 300ms ease-in-out;
+  user-select: none;
+}
+/* Dynamic background colors for states */
+.pomodoro-content.state-focus {
+  background-color: hsla(var(--error) / 0.1);
+}
+.pomodoro-content.state-break {
+  background-color: hsla(var(--success) / 0.1);
+}
+
+.pomodoro-timer-display {
+  font-size: 5rem; /* Large timer text */
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: var(--spacing-1);
+  color: var(--base-content);
+}
+.pomodoro-status {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-medium);
+  color: hsla(var(base-content) / 0.8);
+  margin-bottom: var(--spacing-3);
+  height: 1.5em;
+}
+.pomodoro-sessions {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-4);
+  height: 24px;
+}
+.session-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--base-300);
+  transition: all 200ms ease-in-out;
+}
+.session-dot.completed {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+.pomodoro-controls {
+  display: flex;
+  gap: var(--spacing-3);
+}

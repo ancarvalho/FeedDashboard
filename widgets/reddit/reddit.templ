@@ -1,0 +1,69 @@
+package reddit
+
+import (
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+func formatApproxNumber(n int) string {
+	if n < 1000 {
+		return fmt.Sprintf("%d", n)
+	}
+	return fmt.Sprintf("%.1fk", float64(n)/1000.0)
+}
+
+templ RedditWidgetTemplate(widgetID string, data RedditData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content reddit-content"
+	>
+		if len(data.Posts) > 0 {
+			<div
+				data-collapse-container
+				data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+			>
+				<div class="reddit-cards-vertical" data-collapsible-list>
+					for i, post := range data.Posts {
+						<div class="reddit-card" data-item-index={ fmt.Sprintf("%d", i) }>
+							if post.ThumbnailUrl != "" && data.ShowThumbnails {
+								<div class="reddit-card__thumbnail-container">
+									<img class="reddit-card__thumbnail-image" loading="lazy" src={ post.ThumbnailUrl } alt=""/>
+								</div>
+							}
+							<div class="reddit-card__body">
+								if post.TargetUrl != "" {
+									<a class="reddit-card__source-link" href={ templ.SafeURL(post.TargetUrl) } target="_blank" rel="noreferrer">{ post.TargetUrlDomain }</a>
+								} else {
+									<span class="reddit-card__source-link">/r/{ data.Subreddit }</span>
+								}
+								<a
+									class="reddit-card__title-link"
+									href={ templ.SafeURL(post.DiscussionUrl) }
+									target="_blank"
+									rel="noreferrer"
+									title={ post.Title }
+								>{ post.Title }</a>
+								<div class="reddit-card__meta">
+									<span data-created-at={ fmt.Sprintf("%d", post.TimePosted) }>{ utils.FormatTimeElapsedUnix(post.TimePosted) }</span>
+									<span>{ formatApproxNumber(post.Score) } points</span>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+				<div class="reddit-footer-actions">
+					<button type="button" class="btn btn-ghost btn-xs" data-collapse-toggle></button>
+				</div>
+			</div>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load posts: { data.FetchError }</p>
+			</div>
+		} else if data.Subreddit != "" {
+			<div class="reddit-loading-state">
+				<div class="spinner"></div>
+				<p>Loading posts from r/{ data.Subreddit }...</p>
+			</div>
+		}
+	</div>
+}

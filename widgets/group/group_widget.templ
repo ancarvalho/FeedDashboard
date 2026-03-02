@@ -1,0 +1,70 @@
+package group
+
+import (
+	"FeedDashboard/models"
+	"fmt"
+)
+
+templ GroupWidgetTemplate(widgetID string, gridColSpan uint8, data GroupWidgetData, childConfigs []*models.WidgetConfig, childWidgets []templ.Component) {
+	<div
+		class="group-widget-body"
+		data-display-mode={ data.DisplayMode }
+		id={ "widget-container-" + widgetID }
+	>
+		if data.DisplayMode == "tabs" {
+			@TabbedLayout(widgetID, childConfigs, childWidgets)
+		} else {
+			@StackedLayout(widgetID, gridColSpan, childWidgets)
+		}
+	</div>
+}
+
+templ TabbedLayout(widgetID string, childConfigs []*models.WidgetConfig, childWidgets []templ.Component) {
+	<div class="tab-group" data-widget-id={ widgetID }>
+		<div class="tab-list" role="tablist">
+			for i, childCfg := range childConfigs {
+				<button
+					class={ "tab-item", templ.KV("active", i == 0) }
+					role="tab"
+					aria-selected={ fmt.Sprintf("%t", i == 0) }
+					aria-controls={ "tab-panel-" + childCfg.ID }
+					data-tab-index={ fmt.Sprint(i) }
+				>
+					{ childCfg.Name }
+				</button>
+			}
+		</div>
+		<div
+			class="tab-panels"
+			id={ "widget-content-" + widgetID }
+		>
+			for i, child := range childWidgets {
+				<div
+					class={ "tab-panel widget-container", templ.KV("active", i == 0) }
+					id={ "tab-panel-" + childConfigs[i].ID }
+					data-parent-widget-id={ widgetID }
+					role="tabpanel"
+					data-tab-index={ fmt.Sprint(i) }
+				>
+					@child
+				</div>
+			}
+		</div>
+	</div>
+}
+
+templ StackedLayout(widgetID string, gridColSpan uint8, childWidgets []templ.Component) {
+	<div
+		class="stacked-layout widget-container"
+		id={ "widget-content-" + widgetID }
+		data-parent-widget-id={ widgetID }
+		{ templ.Attributes{"style": fmt.Sprintf("--parent-grid-span: %d;", gridColSpan)}... }
+	>
+		if len(childWidgets) == 0 {
+			<div class="empty-zone-message">This group is empty.</div>
+		}
+		for _, child := range childWidgets {
+			@child
+		}
+	</div>
+}

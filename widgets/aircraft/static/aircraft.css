@@ -1,0 +1,112 @@
+.aircraft-content {
+  padding: 0 !important;
+  max-height: 500px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.aircraft-list {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.aircraft-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: 1px solid var(--base-200);
+  transition: background-color 150ms ease;
+  min-width: 0;
+}
+
+.aircraft-item:last-child {
+  border-bottom: none;
+}
+
+.aircraft-item:hover {
+  background-color: hsla(var(--base-content) / 0.03);
+}
+
+.aircraft-heading {
+  flex-shrink: 0;
+  color: var(--primary);
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 300ms ease;
+}
+
+.aircraft-details {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.aircraft-callsign {
+  font-weight: var(--font-semibold);
+  font-family: monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+}
+
+.aircraft-country {
+  font-size: 10px;
+  color: hsla(var(--base-content) / 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.aircraft-status {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: var(--font-size-xs);
+  min-width: 70px;
+}
+
+.status-ground {
+  font-weight: var(--font-semibold);
+  color: var(--warning);
+  font-size: var(--font-size-xs);
+}
+
+.status-altitude {
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+
+.status-velocity {
+  font-size: 10px;
+  color: hsla(var(--base-content) / 0.6);
+  white-space: nowrap;
+}
+
+.vertical-indicator {
+  font-size: 0.7em;
+  margin-right: 1px;
+}
+.climbing {
+  color: var(--success);
+}
+.descending {
+  color: var(--error);
+}
+
+.aircraft-content .loading-state,
+.aircraft-content .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: hsla(var(--base-content) / 0.7);
+  height: 100%;
+}

@@ -1,0 +1,213 @@
+package calendar
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"strconv"
+	"time"
+)
+
+templ CalendarWidgetTemplate(widgetID string, data CalendarData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content calendar-content">
+		@CalendarHeader(widgetID, data)
+		<div id={ "calendar-grid-" + widgetID } class="calendar-grid-wrapper">
+			@CalendarGrid(widgetID, data)
+		</div>
+		<div id={ "calendar-details-" + widgetID }></div>
+	</div>
+}
+
+templ CalendarHeader(widgetID string, data CalendarData) {
+	<div class="calendar-header">
+		<button
+			class="calendar-header-button"
+			title="Previous Month"
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/prev_month", widgetID) }
+			hx-target={ "#widget-content-" + widgetID }
+			hx-swap="outerHTML"
+		>
+			@icons.ChevronDown("icon rotate-90")
+		</button>
+		<div class="calendar-title">
+			{ time.Month(data.DisplayedMonth).String() } { strconv.Itoa(data.DisplayedYear) }
+		</div>
+		<button
+			class="btn btn-ghost btn-xs"
+			title="Today"
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/today", widgetID) }
+			hx-target={ "#widget-content-" + widgetID }
+			hx-swap="outerHTML"
+		>
+			Today
+		</button>
+		<button
+			class="calendar-header-button"
+			title="Next Month"
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/next_month", widgetID) }
+			hx-target={ "#widget-content-" + widgetID }
+			hx-swap="outerHTML"
+		>
+			@icons.ChevronDown("icon -rotate-90")
+		</button>
+	</div>
+}
+
+templ CalendarGrid(widgetID string, data CalendarData) {
+	{{
+
+		startOfWeek := time.Monday
+		today := time.Now().UTC()
+
+		firstDayOfMonth := time.Date(data.DisplayedYear, time.Month(data.DisplayedMonth), 1, 0, 0, 0, 0, time.UTC)
+		lastDayOfMonth := firstDayOfMonth.AddDate(0, 1, -1)
+
+		daysBefore := (int(firstDayOfMonth.Weekday()) - int(startOfWeek) + 7) % 7
+		lastDayOfPrevMonth := firstDayOfMonth.AddDate(0, 0, -1)
+
+		eventsByDay := make(map[int]bool)
+		for _, event := range data.Events {
+			eventTime, err := time.Parse("2006-01-02", event.Date)
+			if err == nil && eventTime.Year() == data.DisplayedYear && eventTime.Month() == time.Month(data.DisplayedMonth) {
+				eventsByDay[eventTime.Day()] = true
+			}
+		}
+	}}
+	<div class="calendar-grid">
+		for i := 0; i < 7; i++ {
+			<div class="calendar-weekday">{ time.Weekday((int(startOfWeek) + i) % 7).String()[:3] }</div>
+		}
+		for i := daysBefore - 1; i >= 0; i-- {
+			<div class="calendar-date calendar-spillover-date">
+				<span class="day-number">{ strconv.Itoa(lastDayOfPrevMonth.Day() - i) }</span>
+			</div>
+		}
+		for day := 1; day <= lastDayOfMonth.Day(); day++ {
+			{{
+				isToday := today.Year() == data.DisplayedYear && today.Month() == time.Month(data.DisplayedMonth) && today.Day() == day
+				hasEvents := eventsByDay[day]
+				dateStr := fmt.Sprintf("%d-%02d-%02d", data.DisplayedYear, data.DisplayedMonth, day)
+			}}
+			<button
+				type="button"
+				class={
+					"calendar-date",
+					templ.KV("calendar-current-date", isToday),
+					templ.KV("has-events", hasEvents),
+				}
+				title={ fmt.Sprintf("View events for %s", dateStr) }
+				hx-get={ fmt.Sprintf("/widgets/%s/interact/view_day_events?date=%s", widgetID, dateStr) }
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+				data-modal-action="open"
+			>
+				<span class="day-number">{ strconv.Itoa(day) }</span>
+			</button>
+		}
+		{{
+			totalCells := daysBefore + lastDayOfMonth.Day()
+			remainingCells := 0
+			if totalCells > 35 {
+				remainingCells = 42 - totalCells
+			} else {
+				remainingCells = 35 - totalCells
+			}
+		}}
+		for i := 1; i <= remainingCells; i++ {
+			<div class="calendar-date calendar-spillover-date">
+				<span class="day-number">{ strconv.Itoa(i) }</span>
+			</div>
+		}
+	</div>
+}
+
+templ EventForm(widgetID string, event CalendarEventData) {
+	<form
+		hx-post={ fmt.Sprintf("/widgets/%s/interact/save_event", widgetID) }
+		hx-swap="none"
+		class="form-stack"
+	>
+		<input type="hidden" name="id" value={ event.ID }/>
+		<div class="form-group">
+			<label for="event-title">Title</label>
+			<input type="text" name="title" id="event-title" value={ event.Title } required class="input-form input-sm"/>
+		</div>
+		<div class="form-group">
+			<label for="event-date">Date</label>
+			<input type="date" name="date" id="event-date" value={ event.Date } required class="input-form input-sm"/>
+		</div>
+		<div class="form-group">
+			<label for="event-description">Description</label>
+			<textarea name="description" id="event-description" rows="4" class="textarea-form textarea-sm">{ event.Description }</textarea>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn btn-ghost btn-sm" data-modal-action="close">Cancel</button>
+			<button type="submit" class="btn btn-primary btn-sm">Save Event</button>
+		</div>
+	</form>
+}
+
+templ DayEventsView(widgetID string, date string, events []CalendarEventData) {
+	<div class="day-events-view">
+		if len(events) == 0 {
+			<div class="empty-state day-events-empty">
+				<p class="empty-state-title">No Events</p>
+				<p>There are no events scheduled for this day.</p>
+			</div>
+		} else {
+			<ul class="list-stack">
+				for _, event := range events {
+					<li class="day-event-item">
+						<div class="event-details">
+							<div class="event-header">
+								<span class="event-color-dot" { templ.Attributes{"style": fmt.Sprintf("background-color: %s;", getEventColor(event.Color))}... }></span>
+								<h5 class="event-title">{ event.Title }</h5>
+							</div>
+							if event.Description != "" {
+								<p class="event-description">{ event.Description }</p>
+							}
+						</div>
+						<div class="event-controls">
+							<button
+								class="btn btn-ghost btn-xs"
+								title="Edit Event"
+								hx-get={ fmt.Sprintf("/widgets/%s/interact/get_event_form?eventID=%s", widgetID, event.ID) }
+								hx-target="#modal-content"
+								hx-swap="innerHTML"
+							>
+								@icons.PencilSquare("icon-sm")
+							</button>
+							<button
+								hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_event?eventID=%s&date=%s", widgetID, event.ID, date) }
+								hx-target="#modal-content"
+								hx-swap="innerHTML"
+								hx-confirm="Are you sure you want to delete this event?"
+								class="btn btn-error-outline btn-xs"
+							>
+								@icons.Trash("icon-sm")
+							</button>
+						</div>
+					</li>
+				}
+			</ul>
+		}
+		<div class="modal-footer">
+			<button
+				type="button"
+				class="btn btn-primary btn-sm"
+				hx-get={ fmt.Sprintf("/widgets/%s/interact/get_event_form?date=%s", widgetID, date) }
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+			>
+				@icons.Plus("icon-sm")
+				Add Event
+			</button>
+		</div>
+	</div>
+}
+
+func getEventColor(color string) string {
+	if color == "" {
+		return "var(--accent)"
+	}
+	return color
+}

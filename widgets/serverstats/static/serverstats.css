@@ -1,0 +1,168 @@
+.widget-type-server_stats .widget-actual-content {
+  container-type: inline-size;
+  container-name: widget;
+}
+
+.widget-type-server_stats .server + .server {
+  margin-top: 3rem;
+}
+
+.widget-type-server_stats .server {
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.widget-type-server_stats .server-info {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.widget-type-server_stats .server-details {
+  min-width: 0;
+}
+.widget-type-server_stats .server-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.widget-type-server_stats .text-compact {
+  font-size: 0.9rem;
+}
+.widget-type-server_stats .text-very-compact {
+  font-size: 0.8rem;
+}
+.widget-type-server_stats .color-highlight {
+  color: var(--base-content);
+}
+.widget-type-server_stats .color-base {
+  color: hsla(var(--base-content) / 0.7);
+}
+.widget-type-server_stats .margin-left-auto {
+  margin-left: auto;
+}
+.widget-type-server_stats .margin-top-3 {
+  margin-top: 0.75rem;
+}
+.widget-type-server_stats .value-separator {
+  flex-grow: 1;
+  border-bottom: 1px dotted var(--base-300);
+  margin: 0 0.5rem;
+}
+
+.widget-type-server_stats .server-icon {
+  height: 3rem;
+  width: 3rem;
+}
+
+.widget-type-server_stats .server-spicy-cpu-icon {
+  height: 1em;
+  align-self: center;
+  margin-left: 0.4em;
+  margin-bottom: 0.2rem;
+}
+
+.widget-type-server_stats .server-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.widget-type-server_stats .server-stat-unavailable {
+  opacity: 0.5;
+}
+
+.server-platform-trigger {
+  flex-shrink: 0;
+}
+
+.server-status-icon-wrapper {
+  flex-shrink: 0;
+}
+
+.server-stat-item {
+  flex: 1 1 0%;
+}
+
+.server-stat-header {
+  display: flex;
+  align-items: flex-end;
+}
+
+.server-stat-value-text {
+  font-size: 0.8rem;
+}
+
+.server-stat-popover-row {
+  display: flex;
+}
+
+.server-stat-popover-row + .server-stat-popover-row {
+  margin-top: 0.75rem;
+}
+
+.server-stat-disk-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.widget-type-server_stats .progress-bar {
+  height: 0.5rem;
+  background-color: var(--base-200);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+.widget-type-server_stats .progress-bar-combined {
+  display: flex;
+  gap: 2px;
+}
+.widget-type-server_stats .progress-value {
+  height: 100%;
+  background-color: var(--primary);
+  width: calc(var(--percent, 0) * 1%);
+  border-radius: var(--radius-full);
+  transition: width 300ms ease;
+}
+.widget-type-server_stats .progress-value-notice {
+  background-color: var(--warning);
+}
+
+@container widget (min-width: 650px) {
+  .widget-type-server_stats .server {
+    gap: 2rem;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .widget-type-server_stats .server + .server {
+    margin-top: 1rem;
+  }
+
+  .widget-type-server_stats .server-info {
+    flex-direction: row-reverse;
+    justify-content: unset;
+    margin-right: auto;
+    z-index: 1;
+  }
+
+  .widget-type-server_stats .server-stats {
+    flex-direction: row;
+    justify-content: right;
+    min-width: 450px;
+    margin-top: 0;
+    gap: 2rem;
+    padding-bottom: 0.8rem;
+    z-index: 1;
+  }
+
+  .widget-type-server_stats .server-stats > * {
+    max-width: 200px;
+  }
+}

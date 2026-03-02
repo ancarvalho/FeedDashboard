@@ -1,0 +1,71 @@
+package twitch
+
+import "fmt"
+
+func formatApproxNumber(n int) string {
+	if n < 1000 {
+		return fmt.Sprintf("%d", n)
+	}
+	return fmt.Sprintf("%.1fk", float64(n)/1000.0)
+}
+
+templ TwitchWidgetTemplate(widgetID string, data TwitchData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content twitch-widget-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Categories) > 0 {
+			@TopGamesList(data)
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load Twitch data: { data.FetchError }</p>
+			</div>
+		} else {
+			<div class="">
+				<div class="spinner"></div>
+				<p>Loading top games...</p>
+			</div>
+		}
+	</div>
+}
+
+templ TopGamesList(data TwitchData) {
+	<ul
+		class="twitch-list collapsible-container"
+		data-collapsible-list
+	>
+		for i, category := range data.Categories {
+			<li
+				class="collapsible-item"
+				data-item-index={ fmt.Sprintf("%d", i) }
+			>
+				<div class="twitch-category">
+					<img class="twitch-category__thumbnail" loading="lazy" src={ category.AvatarUrl } alt={ category.Name }/>
+					<div class="twitch-category__body">
+						<a class="twitch-body__name" href={ templ.SafeURL("https://www.twitch.tv/directory/category/" + category.Slug) } target="_blank" rel="noreferrer">{ category.Name }</a>
+						<div class="twitch-category__meta">
+							<span>{ formatApproxNumber(category.ViewersCount) } viewers</span>
+							if category.IsNew {
+								<span class="twitch-category__tag--new">NEW</span>
+							}
+						</div>
+						<div class="twitch-category__tags">
+							for i, tag := range category.Tags {
+								if i == 0 {
+									<span class="twitch-category__tags-item--shrink">{ tag.Name }</span>
+								} else {
+									<span class="twitch-category__tags-item--truncate">{ tag.Name }</span>
+								}
+							}
+						</div>
+					</div>
+				</div>
+			</li>
+		}
+	</ul>
+	if len(data.Categories) > data.CollapseAfter && data.CollapseAfter > 0 {
+		<button class="collapsible-toggle" data-collapse-toggle></button>
+	}
+}

@@ -1,0 +1,58 @@
+package releases
+
+import (
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ ReleasesWidgetTemplate(widgetID string, data ReleasesData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content releases-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+>		if len(data.Releases) > 0 {
+			<ul
+				class="rss-list"
+				data-collapsible-list
+			>
+				for i, release := range data.Releases {
+					<li data-item-index={ fmt.Sprintf("%d", i) }>
+						<div class="release-item-header">
+							<a class="release-item-title" href={ templ.URL(release.NotesUrl) } target="_blank" rel="noreferrer">{ release.Name }</a>
+							if data.ShowSourceIcon && release.SourceIconURL != "" {
+								<img class="release-source-icon" src={ release.SourceIconURL } alt={ release.Source } loading="lazy"/>
+							}
+						</div>
+						<ul class="release-item-meta">
+							<li data-created-at={ fmt.Sprintf("%d", release.TimeReleased) }>{ utils.FormatTimeElapsedUnix(release.TimeReleased) }</li>
+							<li>{ release.Version }</li>
+							if release.Downvotes > 3 {
+								<li class="release-downvotes">{ fmt.Sprintf("%d ⚠", release.Downvotes) }</li>
+							}
+						</ul>
+					</li>
+				}
+			</ul>
+			if len(data.Releases) > data.CollapseAfter && data.CollapseAfter > 0 {
+				<div class="release-footer-actions">
+					<button
+						data-collapse-toggle
+						type="button"
+						class="btn btn-ghost btn-xs show-more-btn"
+					></button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Error fetching releases.</p>
+				<p class="error-details" title={ data.FetchError }>{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="release-loading-state">
+				<div class="spinner"></div>
+				<p>Loading releases...</p>
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,70 @@
+package ossinsight
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ OssInsightWidgetTemplate(widgetID string, data OssInsightData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content oss-insight-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprintf("%d", data.CollapseAfter) }
+	>
+		if len(data.Repositories) > 0 {
+			<ul
+				class="oss-repo-list"
+				data-collapsible-list
+			>
+				for i, repo := range data.Repositories {
+					<li
+						class="oss-repo-item"
+						data-item-index={ fmt.Sprintf("%d", i) }
+					>
+						<div class="oss-repo-item__main">
+							<a class="oss-repo-item__name" href={ templ.SafeURL("https://github.com/" + repo.RepoName) } target="_blank" rel="noopener noreferrer">
+								{ repo.RepoName }
+							</a>
+							if repo.Description != "" {
+								<p class="oss-repo-item__description">{ repo.Description }</p>
+							}
+						</div>
+						<div class="oss-repo-item__meta">
+							if repo.PrimaryLanguage != "" {
+								<span class="oss-repo-item__language">{ repo.PrimaryLanguage }</span>
+							}
+							<span class="oss-repo-item__stat">
+								@icons.BookmarkStar("icon-xs")
+								{ fmt.Sprintf("%d", repo.Stars) }
+							</span>
+							<span class="oss-repo-item__stat">
+								@icons.ArrowClockwise("icon-xs")
+								{ fmt.Sprintf("%d", repo.Forks) }
+							</span>
+						</div>
+					</li>
+				}
+			</ul>
+			if len(data.Repositories) >  data.CollapseAfter {
+				<div class="oss-footer-actions">
+					<button
+						type="button"
+						class="btn btn-ghost btn-xs"
+						data-collapse-toggle
+					></button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load trending repositories.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading trends...</p>
+			</div>
+		}
+	</div>
+}

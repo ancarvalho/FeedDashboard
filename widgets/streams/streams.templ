@@ -1,0 +1,200 @@
+package streams
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+func formatApproxNumber(n int) string {
+	if n < 1000 {
+		return fmt.Sprintf("%d", n)
+	}
+	return fmt.Sprintf("%.1fk", float64(n)/1000.0)
+}
+
+func getCategoryUrl(streamer StreamerGroup) string {
+	// Find first live channel to determine category link
+	for _, c := range streamer.Channels {
+		if c.IsLive {
+			switch c.Platform {
+			case "twitch":
+				return "https://www.twitch.tv/directory/category/" + c.CategorySlug
+			case "kick":
+				return "https://kick.com/category/" + c.CategorySlug
+			}
+		}
+	}
+	return "#"
+}
+
+templ StreamsWidgetTemplate(widgetID string, data StreamsData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content streams-widget-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Channels) > 0 {
+			<div
+				class="streams-list collapsible-container"
+				data-collapsible-list
+			>
+				for i, streamer := range data.Channels {
+					<div
+						class={ "stream-channel", templ.KV("stream-channel--live", streamer.IsLive) }
+						data-item-index={ fmt.Sprintf("%d", i) }
+					>
+						<div class="stream-channel__avatar-container" style="position: relative;">
+							if streamer.IsLive {
+								<div
+									class="stream-channel__avatar-wrapper stream-channel__avatar-wrapper--live stream-channel__avatar-wrapper--playable"
+									data-popover-type="html"
+									data-popover-position="below"
+									data-video-link={ streamer.StreamUrl }
+									data-video-title={ streamer.Name }
+									onclick="openMiniPlayer()"
+								>
+									if streamer.AvatarUrl != "" {
+										<img class="stream-channel__avatar-image" src={ streamer.AvatarUrl } alt={ streamer.Name } loading="lazy"/>
+									}
+									<div class="stream-channel__play-overlay">
+										@icons.Icon("player-play", "icon-sm")
+									</div>
+									<div data-popover-html class="hidden">
+										if streamer.StreamThumbnailUrl != "" {
+											<img class="stream-popover__preview" src={ streamer.StreamThumbnailUrl } alt="Live stream preview"/>
+										} else if hasLivePlatform(streamer, "twitch") {
+											@TwitchPreview(streamer)
+										} else {
+											<div class="stream-popover__preview stream-popover__preview--placeholder">{ streamer.Category }</div>
+										}
+										if streamer.StreamTitle != "" {
+											<div class="stream-popover__title">{ streamer.StreamTitle }</div>
+										}
+									</div>
+								</div>
+							} else {
+								<div class="stream-channel__avatar-wrapper">
+									if streamer.AvatarUrl != "" {
+										<img class="stream-channel__avatar-image" src={ streamer.AvatarUrl } alt={ streamer.Name } loading="lazy"/>
+									}
+								</div>
+							}
+						</div>
+						<div class="stream-channel__body">
+							<div class="stream-body__header">
+								<a href={ templ.SafeURL(streamer.ProfileUrl) } class="stream-body__name" target="_blank" rel="noreferrer">{ streamer.Name }</a>
+								<button
+									class={ "btn-favorite", templ.KV("active", streamer.IsTracked) }
+									hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_favorite", widgetID) }
+									hx-vals={ fmt.Sprintf(`{"id": %q}`, streamer.ID) }
+									hx-swap="none"
+									title="Toggle Favorite"
+								>
+									if streamer.IsTracked {
+										@icons.HeartFilled("icon-xs favorite-icon")
+									} else {
+										@icons.Heart("icon-xs favorite-icon")
+									}
+								</button>
+								<div class="stream-platforms">
+									for _, channel := range streamer.Channels {
+										if channel.IsLive {
+											@PlatformIconLink(streamer, channel)
+										}
+									}
+								</div>
+							</div>
+							if streamer.IsLive {
+								if streamer.Category != "" {
+									<a class="stream-body__category" href={ templ.SafeURL(getCategoryUrl(streamer)) } target="_blank" rel="noreferrer">{ streamer.Category }</a>
+								}
+								<div class="stream-body__meta">
+									<span data-created-at={ fmt.Sprintf("%d", streamer.LiveSince) }>{ utils.FormatTimeElapsedUnix(streamer.LiveSince) }</span>
+									<span>{ formatApproxNumber(streamer.ViewersCount) } viewers</span>
+								</div>
+							} else {
+								<div class="stream-body__meta">Offline</div>
+							}
+						</div>
+					</div>
+				}
+			</div>
+			if len(data.Channels) > data.CollapseAfter && data.CollapseAfter > 0 {
+				<button class="btn btn-ghost btn-xs collapsible-toggle" data-collapse-toggle></button>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load stream data.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading channel statuses...</p>
+			</div>
+		}
+	</div>
+}
+
+func hasLivePlatform(s StreamerGroup, platform string) bool {
+	for _, c := range s.Channels {
+		if c.Platform == platform && c.IsLive {
+			return true
+		}
+	}
+	return false
+}
+
+templ TwitchPreview(s StreamerGroup) {
+	for _, c := range s.Channels {
+		if c.Platform == "twitch" && c.IsLive {
+			<img class="stream-popover__preview" src={ fmt.Sprintf("https://static-cdn.jtvnw.net/previews-ttv/live_user_%s-440x248.jpg", c.ID) } loading="lazy" alt="Live stream preview"/>
+		}
+	}
+}
+
+func getStreamLink(channel ChannelInfo) string {
+	if channel.Platform == "youtube" && channel.StreamID != "" {
+		return "https://www.youtube.com/watch?v=" + channel.StreamID
+	}
+	return channel.ProfileUrl
+}
+
+templ PlatformIconLink(streamer StreamerGroup, channel ChannelInfo) {
+	<button 
+		class={ "platform-link-btn", "platform-" + channel.Platform }
+		data-video-link={ getStreamLink(channel) }
+		data-video-title={ streamer.Name }
+		data-popover-type="html"
+		data-popover-position="below"
+		onclick="openMiniPlayer()"
+		title={ fmt.Sprintf("Watch on %s", channel.Platform) }
+	>
+		@PlatformIcon(channel.Platform)
+		<div data-popover-html class="hidden">
+			if channel.Platform == "twitch" {
+				<img class="stream-popover__preview" src={ fmt.Sprintf("https://static-cdn.jtvnw.net/previews-ttv/live_user_%s-440x248.jpg", channel.ID) } loading="lazy" alt="Live stream preview"/>
+			} else if channel.StreamThumbnailUrl != "" {
+				<img class="stream-popover__preview" src={ channel.StreamThumbnailUrl } alt="Live stream preview"/>
+			} else {
+				<div class="stream-popover__preview stream-popover__preview--placeholder">{ streamer.Category }</div>
+			}
+			if streamer.StreamTitle != "" {
+				<div class="stream-popover__title">{ streamer.StreamTitle }</div>
+			}
+		</div>
+	</button>
+}
+
+templ PlatformIcon(platform string) {
+	switch platform {
+		case "twitch":
+			@icons.Icon("brand-twitch", "icon-sm")
+		case "youtube":
+			@icons.Icon("brand-youtube", "icon-sm platform-icon")
+		case "kick":
+			@icons.Icon("brand-kick", "icon-sm")
+	}
+}

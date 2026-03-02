@@ -1,0 +1,77 @@
+package docker
+
+import "FeedDashboard/templates/icons"
+
+templ DockerWidgetTemplate(widgetID string, data DockerData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content">
+		if len(data.Containers) > 0 {
+			<ul class="docker-container-list">
+				for _, container := range data.Containers {
+					<li class="docker-container">
+						<div
+							class="docker-container-icon-wrapper"
+							data-popover-type="html"
+							data-popover-position="above"
+						>
+							@icons.Icon(container.IconURL, "docker-container-icon")
+							<div data-popover-html class="hidden">
+								<div class="color-highlight text-truncate block">{ container.Image }</div>
+								<div>{ container.StateText }</div>
+								if len(container.Children) > 0 {
+									<ul class="docker-child-list">
+										for _, child := range container.Children {
+											<li class="docker-child-container">
+												@StateIcon(child.StateIcon)
+												<div class="color-highlight">{ child.Name } <span class="size-h5 color-base">{ child.StateText }</span></div>
+											</li>
+										}
+									</ul>
+								}
+							</div>
+						</div>
+						<div class="docker-container-info">
+							if container.URL != "" {
+								<a
+									href={ templ.SafeURL(container.URL) }
+									class="docker-container-name"
+									if !container.SameTab {
+										target="_blank"
+									}
+									rel="noreferrer"
+								>{ container.Name }</a>
+							} else {
+								<div class="docker-container-name">{ container.Name }</div>
+							}
+							if container.Description != "" {
+								<div class="docker-container-description">{ container.Description }</div>
+							}
+						</div>
+						<div class="docker-container-status" title={ container.StateText }>
+							@StateIcon(container.StateIcon)
+						</div>
+					</li>
+				}
+			</ul>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not fetch Docker data.</p>
+				<p class="widget-error-message">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="docker-empty-state">No containers available to show.</div>
+		}
+	</div>
+}
+
+templ StateIcon(state string) {
+	switch state {
+		case "ok":
+			@icons.CheckCircle("docker-container-status-icon docker-status-success")
+		case "warn":
+			@icons.ExclamationTriangle("docker-container-status-icon docker-status-error")
+		case "paused":
+			@icons.Icon("player-pause", "docker-container-status-icon docker-status-muted")
+		default:
+			@icons.Icon("question-mark", "docker-container-status-icon docker-status-muted")
+	}
+}

@@ -1,0 +1,144 @@
+package cs_matches
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"net/url"
+	"strings"
+)
+
+templ CsMatchesWidgetTemplate(widgetID string, data CsMatchesData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content cs-matches-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.DisplayLimit) }
+	>
+		if len(data.Matches) > 0 {
+			<div class="cs-match-list" data-collapsible-list>
+				for i, match := range data.Matches {
+					@MatchRow(widgetID, data, match, i)
+				}
+			</div>
+			if len(data.Matches) > data.DisplayLimit {
+				<div class="cs-matches-footer-actions">
+					<button
+						type="button"
+						class="btn btn-ghost btn-xs show-more-btn"
+						data-collapse-toggle
+					></button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Error loading matches</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="loading-state">
+				<div class="spinner"></div>
+				<p>Fetching CS matches...</p>
+			</div>
+		}
+	</div>
+}
+
+templ MatchRow(widgetID string, data CsMatchesData, match Match, index int) {
+	<div
+		class={ "cs-match-row-wrapper", templ.KV("is-live", match.Status == "Live"), templ.KV("is-favorite", match.IsFavorite) }
+		data-item-index={ fmt.Sprint(index) }
+	>
+		<div class="cs-match-header">
+			<span class="cs-match-tournament" title={ match.Tournament }>{ match.Tournament }</span>
+			<span class="cs-match-bo">{ match.BestOf }</span>
+		</div>
+		<div class="cs-match-row">
+			@TeamColumn(widgetID, data, match.Team1, true)
+			@MatchCenterColumn(match)
+			@TeamColumn(widgetID, data, match.Team2, false)
+		</div>
+	</div>
+}
+
+templ TeamColumn(widgetID string, data CsMatchesData, team Team, isHome bool) {
+	<div class={ "cs-team-column", templ.KV("is-home", isHome) }>
+		<div class="cs-team-logo-wrapper">
+			if team.Logo != "" {
+				<img src={ fmt.Sprintf("/proxy/image?url=%s", url.QueryEscape(team.Logo)) } alt={ team.Name } class="cs-team-logo" loading="lazy"/>
+			} else {
+				<div class="cs-team-logo-placeholder">
+					@icons.Icon("tabler:shield", "icon")
+				</div>
+			}
+			<button
+				class={ "btn-favorite-team", templ.KV("active", isTeamFavorite(data.FavoriteTeams, team.Name)) }
+				hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_favorite", widgetID) }
+				hx-vals={ fmt.Sprintf(`{"team": %q}`, team.Name) }
+				hx-swap="none"
+				title="Toggle Favorite Team"
+			>
+				if isTeamFavorite(data.FavoriteTeams, team.Name) {
+					@icons.HeartFilled("icon-xs favorite-icon")
+				} else {
+					@icons.Heart("icon-xs favorite-icon")
+				}
+			</button>
+		</div>
+		<span class="cs-team-name" title={ team.Name }>{ team.Name }</span>
+	</div>
+}
+
+func isTeamFavorite(favs string, teamName string) bool {
+	lines := strings.Split(favs, "\n")
+	for _, l := range lines {
+		if strings.EqualFold(strings.TrimSpace(l), teamName) {
+			return true
+		}
+	}
+	return false
+}
+
+templ MatchCenterColumn(match Match) {
+	<div class="cs-match-center-column">
+		if match.Status == "Live" {
+			<div class="cs-match-score">{ match.Team1.Score } - { match.Team2.Score }</div>
+			<div class="cs-status-live-wrapper">
+				<div class="cs-status-live">LIVE</div>
+				// if len(match.Streams) > 0 {
+				// 	<div class="cs-match-streams">
+				// 		for _, stream := range match.Streams {
+				// 			<button 
+				// 				class="btn-play-cs-stream"
+				// 				data-video-link={ stream.URL }
+				// 				data-video-title={ fmt.Sprintf("%s vs %s", match.Team1.Name, match.Team2.Name) }
+				// 				onclick="openMiniPlayer()"
+				// 				title={ fmt.Sprintf("Watch on %s", stream.Provider) }
+				// 			>
+				// 				@ProviderIcon(stream.Provider)
+				// 			</button>
+				// 		}
+				// 	</div>
+				// }
+			</div>
+		} else {
+			<div class="cs-match-time" data-created-at={ fmt.Sprintf("%d", match.Time) }>
+				{ utils.FormatTimeElapsedUnix(match.Time) }
+			</div>
+			<div class="cs-match-score-final">{ match.Team1.Score } - { match.Team2.Score }</div>
+		}
+	</div>
+}
+
+templ ProviderIcon(provider string) {
+	switch strings.ToLower(provider) {
+		case "twitch":
+			@icons.Icon("tabler:brand-twitch", "icon-xs")
+		case "youtube":
+			@icons.Icon("tabler:brand-youtube", "icon-xs")
+		case "kick":
+			<span class="provider-kick">K</span>
+		default:
+			@icons.Icon("tabler:player-play", "icon-xs")
+	}
+}

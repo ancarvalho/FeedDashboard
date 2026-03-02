@@ -1,0 +1,135 @@
+.monitor-content {
+  padding: var(--spacing-3);
+  height: 100%;
+  overflow-y: auto;
+}
+.monitor-loading-state,
+.monitor-all-online {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  height: 100%;
+  color: hsla(var(--base-content) / 0.7);
+}
+.monitor-all-online {
+  flex-direction: row;
+}
+
+.monitor-list-default,
+.monitor-list-compact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.monitor-list-default {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.monitor-list-compact {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.monitor-site,
+.monitor-site-compact {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.monitor-site-icon {
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  filter: grayscale(0.4);
+  object-fit: contain;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+
+.monitor-site-icon-wrapper {
+  width: 3.2rem;
+  height: 3.2rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor-site-icon.flat-icon {
+  opacity: 0.7;
+}
+.monitor-site:hover .monitor-site-icon:not(.flat-icon) {
+  filter: grayscale(0);
+}
+.monitor-site:hover .monitor-site-icon {
+  opacity: 1;
+}
+
+.monitor-site-body,
+.monitor-site-compact-body {
+  flex-grow: 1;
+  min-width: 0; /* Important for text truncation */
+}
+
+.monitor-title,
+.monitor-title-compact {
+  display: block;
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  color: var(--base-content);
+}
+.monitor-title:hover,
+.monitor-title-compact:hover {
+  color: var(--primary);
+}
+.monitor-title {
+  font-size: var(--font-size-lg);
+}
+
+.monitor-meta-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+}
+.monitor-meta-list > li:not(:last-child)::after {
+  content: "•";
+  margin-left: var(--spacing-2);
+}
+
+.monitor-compact-responsetime {
+  font-size: var(--font-size-sm);
+  color: hsla(var(--base-content) / 0.7);
+}
+
+.monitor-site-status-icon,
+.monitor-site-status-icon-compact {
+  flex-shrink: 0;
+}
+.monitor-site-status-icon {
+  width: 2rem;
+  height: 2rem;
+}
+.monitor-site-status-icon-compact {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.text-success {
+  color: var(--success);
+}
+.text-error {
+  color: var(--error);
+}

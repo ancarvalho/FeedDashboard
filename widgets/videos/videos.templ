@@ -1,0 +1,184 @@
+package videos
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ VideosWidgetTemplate(widgetID string, data VideosData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content videos-widget-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		if len(data.Videos) > 0 {
+			switch data.Style {
+				case "grid":
+					@GridTemplate(widgetID, data)
+				case "vertical-list":
+					@VerticalListTemplate(widgetID, data)
+				default:
+					@CarouselTemplate(widgetID, data)
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load videos.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading videos...</p>
+			</div>
+		}
+	</div>
+}
+
+templ CarouselTemplate(widgetID string, data VideosData) {
+	<div class="videos-carousel__container">
+		for _, video := range data.Videos {
+			<div class="video-card">
+				@VideoCardContents(widgetID, video)
+			</div>
+		}
+	</div>
+}
+
+templ GridTemplate(widgetID string, data VideosData) {
+	<div
+		class="videos-grid__container collapsible-container"
+		data-collapse-after-rows={ fmt.Sprint(data.CollapseAfterRows) }
+	>
+		for _, video := range data.Videos {
+			<div class="video-card">
+				@VideoCardContents(widgetID, video)
+			</div>
+		}
+	</div>
+}
+
+templ VerticalListTemplate(widgetID string, data VideosData) {
+	<ul
+		class="videos-vertical-list__container collapsible-container"
+		data-collapsible-list
+	>
+		for i, video := range data.Videos {
+			<li class="video-list-item" data-item-index={ fmt.Sprintf("%d", i) }>
+				<div class="video-list-item__thumbnail-wrapper" style="position: relative;">
+					<a
+						href={ templ.SafeURL(video.Url) }
+						target="_blank"
+						rel="noreferrer"
+						class="video-list-item__thumbnail-link"
+					>
+						<img
+							class="video-list-item__thumbnail-image"
+							loading="lazy"
+							src={ video.ThumbnailUrl }
+							alt={ video.Title }
+						/>
+					</a>
+					<button
+						class="btn-play-mini-sm"
+						data-video-link={ video.Url }
+						data-video-title={ video.Title }
+						onclick="openMiniPlayer()"
+						title="Play in Dashboard"
+					>
+						@icons.Icon("player-play", "icon-xs")
+					</button>
+				</div>
+				<div class="video-list-item__body">
+					<a
+						class="video-content__title-link"
+						title={ video.Title }
+						href={ templ.SafeURL(video.Url) }
+						target="_blank"
+						rel="noreferrer"
+					>{ video.Title }</a>
+					@VideoMetaContent(widgetID, video)
+				</div>
+			</li>
+		}
+	</ul>
+	if len(data.Videos) > data.CollapseAfter && data.CollapseAfter > 0 {
+		<div class="videos-footer-actions">
+			<button
+				data-collapse-toggle
+				type="button"
+				class="btn btn-ghost btn-xs show-more-btn"
+			></button>
+		</div>
+	}
+}
+
+templ VideoCardContents(widgetID string, video VideoInfo) {
+	<div class="video-card__thumbnail-wrapper" style="position: relative;">
+		<a
+			href={ templ.SafeURL(video.Url) }
+			target="_blank"
+			rel="noreferrer"
+			class="video-card__thumbnail-link"
+		>
+			<img
+				class="video-card__thumbnail-image"
+				loading="lazy"
+				src={ video.ThumbnailUrl }
+				alt={ video.Title }
+			/>
+		</a>
+		<button
+			class="btn-play-mini"
+			data-video-link={ video.Url }
+			data-video-title={ video.Title }
+			onclick="openMiniPlayer()"
+			title="Play in Dashboard"
+		>
+			@icons.Icon("player-play", "icon-sm")
+		</button>
+	</div>
+	<div class="video-card__body">
+		<a
+			title={ video.Title }
+			class="video-content__title-link"
+			href={ templ.SafeURL(video.Url) }
+			target="_blank"
+			rel="noreferrer"
+		>{ video.Title }</a>
+		@VideoMetaContent(widgetID, video)
+	</div>
+}
+
+templ VideoMetaContent(widgetID string, video VideoInfo) {
+	<div class="video-content__meta">
+		<span
+			class="video-content__meta-time"
+			data-created-at={ fmt.Sprintf("%d", video.TimePosted) }
+		>
+			{ utils.FormatTimeElapsedUnix(video.TimePosted) }
+		</span>
+		<div class="video-content__meta-author-row">
+			<a
+				class="video-content__meta-author"
+				href={ templ.SafeURL(video.AuthorUrl) }
+				target="_blank"
+				rel="noreferrer"
+			>{ video.Author }</a>
+			<button
+				class={ "btn-favorite", templ.KV("active", video.IsTracked) }
+				hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_favorite", widgetID) }
+				hx-vals={ fmt.Sprintf(`{"author": %q}`, video.Author) }
+				hx-swap="none"
+				title="Toggle Favorite"
+			>
+				if video.IsTracked {
+					@icons.HeartFilled("icon-xs favorite-icon")
+				} else {
+					@icons.Heart("icon-xs favorite-icon")
+				}
+			</button>
+		</div>
+	</div>
+}

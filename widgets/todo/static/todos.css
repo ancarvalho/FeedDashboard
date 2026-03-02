@@ -1,0 +1,216 @@
+.todo-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 150px;
+  background-color: var(--base-100);
+  position: relative;
+  overflow: hidden;
+}
+
+.todo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--base-300);
+  flex-shrink: 0;
+}
+
+.todo-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: hsla(var(--base-content) / 0.5);
+  margin: 0;
+}
+
+.todo-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.todo-list {
+  flex-grow: 1;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  /* Add padding at bottom to avoid overlap with footer when open */
+  padding-bottom: var(--spacing-2);
+}
+
+.todo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-bottom: 1px solid hsla(var(--base-content) / 0.03);
+  transition: background-color 0.2s;
+}
+
+.todo-item:hover {
+  background-color: hsla(var(--base-content) / 0.02);
+}
+
+.todo-item-left {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.todo-toggle-form {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  cursor: pointer;
+}
+
+.todo-task-text {
+  font-size: var(--font-size-sm);
+  color: var(--base-content);
+  transition: all 0.2s;
+}
+
+.todo-item.completed .todo-task-text {
+  text-decoration: line-through;
+  color: hsla(var(--base-content) / 0.4);
+}
+
+.todo-delete-btn {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.todo-item:hover .todo-delete-btn {
+  opacity: 1;
+}
+
+/* Footer & Add Form */
+.todo-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--base-200);
+  border-top: 1px solid var(--base-300);
+  padding: 0 var(--spacing-3);
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+  opacity: 0;
+}
+
+.todo-content.is-adding .todo-footer {
+  max-height: 60px;
+  padding: var(--spacing-2) var(--spacing-3);
+  opacity: 1;
+}
+
+.todo-add-form {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.todo-input {
+  flex-grow: 1;
+  background-color: var(--base-100);
+  border: 1px solid var(--base-300);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+
+.todo-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Custom Checkbox */
+.custom-checkbox {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.custom-checkbox input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.custom-checkbox label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 18px;
+  width: 18px;
+  background-color: var(--base-100);
+  border: 2px solid var(--base-300);
+  border-radius: 50%;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.custom-checkbox input:checked ~ label {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.custom-checkbox label:after {
+  content: "";
+  position: absolute;
+  display: none;
+  left: 5px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.custom-checkbox input:checked ~ label:after {
+  display: block;
+}
+
+/* Toggle Buttons */
+.close-add-task {
+  display: none;
+}
+.is-adding .close-add-task {
+  display: block;
+}
+.is-adding .open-add-task {
+  display: none;
+}
+
+.todo-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-4);
+  text-align: center;
+  color: hsla(var(--base-content) / 0.4);
+}
+
+.empty-icon {
+  font-size: 1.2rem;
+}
+
+.todo-empty-state p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 767px) {
+  .todo-delete-btn {
+    opacity: 1;
+  }
+}

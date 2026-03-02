@@ -1,0 +1,316 @@
+.stream-widget-container {
+  padding: 16px;
+}
+.stream-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.stream-channels {
+  display: flex;
+  gap: var(--spacing-2);
+  flex-direction: column;
+}
+
+.stream-channel {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.stream-channel__avatar-container {
+  width: 4.4rem;
+  height: 4.4rem;
+  position: relative;
+  flex-shrink: 0;
+}
+.stream-channel__avatar-wrapper {
+  border: 2px solid var(--base-300);
+  padding: 2px;
+  border-radius: 50%;
+  transition: border-color 0.2s ease;
+  position: relative;
+}
+.stream-channel__avatar-wrapper--live {
+  border-color: var(--success);
+}
+.stream-channel__avatar-wrapper--playable {
+  cursor: pointer;
+}
+.stream-channel__avatar-wrapper--playable:hover {
+  border-color: var(--primary);
+}
+.stream-channel__play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  color: white;
+}
+.stream-channel__avatar-wrapper--playable:hover .stream-channel__play-overlay {
+  opacity: 1;
+}
+
+.stream-channel__avatar-image {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: block;
+}
+.stream-channel__avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  box-sizing: border-box;
+  color: var(--secondary);
+}
+.stream-channel__body {
+  min-width: 0;
+}
+.stream-channel--live .stream-channel__avatar-container::after {
+  content: "LIVE";
+  position: absolute;
+  background: var(--error);
+  color: var(--error-content);
+  font-size: 0.7rem;
+  font-weight: 600;
+  left: 50%;
+  bottom: -0.2rem;
+  border-radius: var(--radius-md);
+  padding: 0 0.4rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--base-100);
+}
+.stream-channel--live .stream-body__name {
+  color: var(--primary);
+}
+
+.stream-category {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.stream-category__thumbnail {
+  width: 5rem;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--border-lg);
+  flex-shrink: 0;
+}
+.stream-category__body {
+  min-width: 0;
+}
+.stream-category__tag--new {
+  color: var(--primary);
+}
+
+.stream-body__name {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--primary);
+  text-decoration: none;
+}
+.stream-body__name:hover {
+  text-decoration: underline;
+}
+
+.stream-body__category {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--secondary);
+  text-decoration: none;
+}
+.stream-body__category:hover {
+  text-decoration: underline;
+  color: var(--primary);
+}
+
+.stream-body__meta,
+.stream-category__meta,
+.stream-category__tags {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.stream-category__tags {
+  flex-wrap: nowrap;
+}
+.stream-category__tags-item--shrink {
+  flex-shrink: 0;
+}
+.stream-category__tags-item--truncate {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.collapsible-item {
+  transition: all 0.35s ease-in-out;
+  transform-origin: top;
+  overflow: hidden;
+}
+
+.stream-channel__avatar-wrapper {
+  position: relative;
+  border: 2px solid var(--secondary);
+  padding: 2px;
+  border-radius: 50%;
+  transition: border-color 0.2s ease;
+}
+.stream-popover {
+  position: absolute;
+  width: 320px;
+  max-width: 90vw;
+  background-color: var(--base-100);
+  border: 1px solid var(--base-300);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: 8px;
+  z-index: 2000;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+  display: none;
+}
+
+.stream-popover.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.stream-popover__preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  display: block;
+  background-color: var(--base-300);
+}
+
+.stream-popover__preview--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: var(--font-semibold);
+  color: hsla(var(--base-content) / 0.5);
+}
+
+.stream-popover__title {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--base-content);
+  font-weight: 500;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stream-body__name {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.stream-body__header {
+  display: flex;
+  align-items: center;
+  column-gap: 3px;
+}
+
+.btn-favorite {
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.3;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn-favorite:hover {
+  opacity: 0.8;
+  transform: scale(1.2);
+}
+
+.btn-favorite.active {
+  opacity: 1;
+  color: var(--error);
+}
+
+.stream-platforms {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+
+.platform-link-btn {
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s, transform 0.1s;
+  color: hsla(var(--base-content) / 0.7);
+}
+
+.platform-link-btn:hover {
+  background-color: hsla(var(--base-content) / 0.1);
+  transform: scale(1.1);
+}
+
+.platform-link-btn.platform-twitch:hover {
+  color: #9146ff;
+}
+
+.platform-link-btn.platform-youtube:hover {
+  color: #ff0000;
+}
+
+.platform-link-btn.platform-kick:hover {
+  color: #53fc18;
+}
+
+.favorite-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.streams-list {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-2);
+}

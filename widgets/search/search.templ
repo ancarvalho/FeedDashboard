@@ -1,0 +1,37 @@
+package search
+
+import (
+	"FeedDashboard/templates/icons"
+	"strconv"
+)
+
+templ SearchWidgetTemplate(widgetID string, data SearchData, searchURL string) {
+	<div class="widget-actual-content search-content">
+		<div
+			class="search-widget-wrapper"
+			data-default-search-url={ searchURL }
+			data-new-tab={ strconv.FormatBool(data.NewTab) }
+		>
+			<div class="search-bangs-data hidden">
+				for _, bang := range data.Bangs {
+					<div data-shortcut={ bang.Shortcut } data-title={ bang.Title } data-url={ bang.URL }></div>
+				}
+			</div>
+			<div class="search-input-group">
+				<span class="search-icon-container">
+					@icons.Icon("search", "search-icon")
+				</span>
+				<input
+					name="search"
+					class="search-input"
+					type="text"
+					placeholder={ data.Placeholder }
+					autocomplete="off"
+					autofocus?={ data.Autofocus }
+					data-role="search-input"
+				/>
+				<div class="search-bang-display" data-role="search-bang-display"></div>
+			</div>
+		</div>
+	</div>
+}

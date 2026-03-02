@@ -1,0 +1,161 @@
+package rssfeed
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"strings"
+)
+
+templ RssWidgetTemplate(widgetID, widgetType string, data RssData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content rss-content"
+		data-widget-type={ widgetType }
+		data-show-more-threshold={ fmt.Sprintf("%d", data.ShowMoreThreshold) }
+	>
+		if len(data.Items) > 0 {
+			switch data.Style {
+				case "detailed-list":
+					@RssDetailedList(widgetID, data)
+				case "horizontal-cards":
+					@RssHorizontalCards(widgetID, data)
+				default:
+					@RssList(widgetID, data)
+			}
+		} else if data.FetchError != "" {
+			<div class="rss-no-items">
+				<p>Error fetching feeds:</p>
+				<p class="rss-error-message">{ data.FetchError }</p>
+			</div>
+		} else if data.FeedURLs == "" || len(strings.Split(data.FeedURLs, ",")) == 0 {
+			<div class="rss-no-items">
+				<p>Not configured. Please add feed URLs in settings.</p>
+			</div>
+		} else {
+			<div class="rss-no-items">
+				<div class="spinner"></div>
+				<p>Fetching items...</p>
+			</div>
+		}
+	</div>
+}
+
+templ RssList(widgetID string, data RssData) {
+	<div
+		class="rss-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprintf("%d", data.ShowMoreThreshold) }
+	>
+		<ul class="rss-list" data-collapsible-list>
+			for i, item := range data.Items {
+				<li data-item-index={ fmt.Sprintf("%d", i) }>
+					<a class="rss-item-title" href={ templ.URL(item.Link) } target="_blank" rel="noreferrer" title={ item.Description }>
+						{ item.Title }
+					</a>
+					<ul class="rss-item-meta">
+						<li data-created-at={ fmt.Sprintf("%d", item.PublishedAt) }>
+							{ utils.FormatTimeElapsedUnix(item.PublishedAt) }
+						</li>
+						<li class="rss-item-channel">
+							<a class="rss-item-channel-link" href={ templ.URL(item.ChannelURL) } target="_blank" rel="noreferrer">{ item.ChannelName }</a>
+						</li>
+					</ul>
+				</li>
+			}
+		</ul>
+		if len(data.Items) >  data.ShowMoreThreshold {
+			<div class="rss-footer-actions">
+				<button type="button" class="btn btn-ghost btn-xs" data-collapse-toggle>
+					Show More ({ fmt.Sprintf("%d", len(data.Items)-data.ShowMoreThreshold) } hidden)
+				</button>
+			</div>
+		}
+	</div>
+}
+
+templ RssDetailedList(widgetID string, data RssData) {
+	<div
+		class="rss-container"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprintf("%d", data.ShowMoreThreshold) }
+	>
+		<ul class="rss-detailed-list" data-collapsible-list>
+			for i, item := range data.Items {
+				<li data-item-index={ fmt.Sprintf("%d", i) }>
+					<div class="rss-detailed-thumbnail-container">
+						if item.ImageURL != "" {
+							<img class="rss-thumbnail" loading="lazy" src={ item.ImageURL } alt=""/>
+						} else {
+							<div class="rss-thumbnail-placeholder">
+								@icons.Icon("photo", "icon")
+							</div>
+						}
+					</div>
+					<div class="rss-detailed-content">
+						<a class="rss-item-title-large" href={ templ.URL(item.Link) } target="_blank" rel="noreferrer">{ item.Title }</a>
+						<ul class="rss-item-meta">
+							<li data-created-at={ fmt.Sprintf("%d", item.PublishedAt) }>
+								{ utils.FormatTimeElapsedUnix(item.PublishedAt) }
+							</li>
+							<li class="rss-item-channel">
+								<a class="rss-item-channel-link" href={ templ.URL(item.ChannelURL) } target="_blank" rel="noreferrer">{ item.ChannelName }</a>
+							</li>
+						</ul>
+						if item.Description != "" {
+							<p class="rss-detailed-description">{ item.Description }</p>
+						}
+						if len(item.Categories) > 0 {
+							<ul class="rss-categories">
+								for _, cat := range item.Categories {
+									<li>{ cat }</li>
+								}
+							</ul>
+						}
+					</div>
+				</li>
+			}
+		</ul>
+		if len(data.Items) >  data.ShowMoreThreshold {
+			<div class="rss-footer-actions">
+				<button
+					type="button"
+					class="btn btn-ghost btn-xs"
+					data-collapse-toggle
+				></button>
+			</div>
+		}
+	</div>
+}
+
+templ RssHorizontalCards(widgetID string, data RssData) {
+	<div class="rss-carousel-container">
+		<div
+			class="rss-cards-horizontal"
+			if data.ThumbnailHeight > 0 {
+				style={ fmt.Sprintf("--rss-thumbnail-height: %frem;", data.ThumbnailHeight) }
+			}
+		>
+			for _, item := range data.Items {
+				<div class="rss-card">
+					if item.ImageURL != "" {
+						<img class="rss-card-image" loading="lazy" src={ item.ImageURL } alt=""/>
+					} else {
+						<div class="rss-card-image-placeholder">
+							@icons.Icon("photo", "icon")
+						</div>
+					}
+					<div class="rss-card-content">
+						<a href={ templ.URL(item.Link) } class="rss-card-title" target="_blank" rel="noreferrer">{ item.Title }</a>
+						<ul class="rss-item-meta">
+							<li data-created-at={ fmt.Sprintf("%d", item.PublishedAt) }>
+								{ utils.FormatTimeElapsedUnix(item.PublishedAt) }
+							</li>
+							<li class="rss-item-channel">{ item.ChannelName }</li>
+						</ul>
+					</div>
+				</div>
+			}
+		</div>
+	</div>
+}

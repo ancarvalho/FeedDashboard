@@ -1,0 +1,28 @@
+package pomodoro
+
+import "fmt"
+
+templ PomodoroWidgetTemplate(widgetID string, data PomodoroData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content pomodoro-content pomodoro-widget-chrome"
+		data-focus-duration={ fmt.Sprintf("%d", data.FocusDuration) }
+		data-short-break-duration={ fmt.Sprintf("%d", data.ShortBreakDuration) }
+		data-long-break-duration={ fmt.Sprintf("%d", data.LongBreakDuration) }
+		data-sessions-until-long-break={ fmt.Sprintf("%d", data.SessionsUntilLongBreak) }
+	>
+		<div class="pomodoro-timer-display">
+			<span data-role="minutes">{ data.FocusDuration }</span>
+			<span>:</span>
+			<span data-role="seconds">00</span>
+		</div>
+		<div class="pomodoro-status" data-role="status">Time to Focus!</div>
+		<div class="pomodoro-sessions" data-role="sessions-display"></div>
+		<div class="pomodoro-controls">
+			<button class="btn btn-primary" data-pomodoro-action="start">Start</button>
+			<button class="btn btn-secondary" data-pomodoro-action="pause" style="display: none;">Pause</button>
+			<button class="btn btn-ghost" data-pomodoro-action="reset">Reset</button>
+		</div>
+		<audio id={ "pomodoro-alert-sound-" + widgetID } src="/static/sounds/alert.mp3" preload="auto"></audio>
+	</div>
+}

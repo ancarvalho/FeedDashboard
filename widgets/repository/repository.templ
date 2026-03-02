@@ -1,0 +1,175 @@
+package repository
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"strconv"
+)
+
+func getProviderBaseURL(source string) string {
+	if source == "gitlab" {
+		return "https://gitlab.com"
+	}
+	return "https://github.com"
+}
+
+func getCommitsURL(source, path string) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/commits/master", base, path)
+	}
+	return fmt.Sprintf("%s/%s/commits", base, path)
+}
+
+func getCommitURL(source, path, sha string) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/commit/%s", base, path, sha)
+	}
+	return fmt.Sprintf("%s/%s/commit/%s", base, path, sha)
+}
+
+func getPRsURL(source, path string) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/merge_requests", base, path)
+	}
+	return fmt.Sprintf("%s/%s/pulls", base, path)
+}
+
+func getPRURL(source, path string, number int) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/merge_requests/%d", base, path, number)
+	}
+	return fmt.Sprintf("%s/%s/pull/%d", base, path, number)
+}
+
+func getIssuesURL(source, path string) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/issues", base, path)
+	}
+	return fmt.Sprintf("%s/%s/issues", base, path)
+}
+
+func getIssueURL(source, path string, number int) string {
+	base := getProviderBaseURL(source)
+	if source == "gitlab" {
+		return fmt.Sprintf("%s/%s/-/issues/%d", base, path, number)
+	}
+	return fmt.Sprintf("%s/%s/issues/%d", base, path, number)
+}
+
+templ RepositoryWidgetTemplate(widgetID string, data RepositoryData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content repository-content">
+		if data.RepositoryIdentifier == "" {
+			<p>Please configure a repository in the widget settings.</p>
+		} else if data.Path != "" {
+			{{
+				prName := "Pull Requests"
+				if data.Source == "gitlab" {
+					prName = "Merge Requests"
+				}
+			}}
+			<div class="repo-header">
+				<a class="repo-title" href={ templ.URL(getProviderBaseURL(data.Source) + "/" + data.Path) } target="_blank" rel="noreferrer">
+					@icons.Icon(fmt.Sprintf("brand-%s", data.Source), "icon")
+					<span>{ data.Path }</span>
+				</a>
+				<ul class="repo-stats">
+					<li>
+						@icons.BookmarkStar("icon-sm")
+						<span>{ strconv.Itoa(data.Stars) }</span>
+					</li>
+					<li>
+						@icons.Icon("git-fork", "icon-sm")
+						<span>{ fmt.Sprintf("%d", data.Forks) }</span>
+					</li>
+				</ul>
+			</div>
+			if len(data.Commits) > 0 {
+				<div class="repo-section">
+					<a class="repo-section-link" href={ templ.URL(getCommitsURL(data.Source, data.Path)) } target="_blank" rel="noreferrer">
+						Recent Commits
+					</a>
+					<div class="repo-item-grid">
+						<ul class="repo-time-list">
+							for _, commit := range data.Commits {
+								<li data-created-at={ fmt.Sprintf("%d", commit.CreatedAt) }>{ utils.FormatTimeElapsedUnix(commit.CreatedAt) }</li>
+							}
+						</ul>
+						<ul class="repo-title-list">
+							for _, commit := range data.Commits {
+								<li title={ commit.Message + " by " + commit.Author }>
+									<a href={ templ.URL(getCommitURL(data.Source, data.Path, commit.Sha)) } target="_blank" rel="noreferrer">
+										{ commit.Message }
+									</a>
+								</li>
+							}
+						</ul>
+					</div>
+				</div>
+			}
+			if len(data.PullRequests) > 0 {
+				<div class="repo-section">
+					<a class="repo-section-link" href={ templ.URL(getPRsURL(data.Source, data.Path)) } target="_blank" rel="noreferrer">
+						Open { prName }
+						<span class="count">({ strconv.Itoa(data.OpenPullRequests) })</span>
+					</a>
+					<div class="repo-item-grid">
+						<ul class="repo-time-list">
+							for _, pr := range data.PullRequests {
+								<li data-created-at={ fmt.Sprintf("%d", pr.CreatedAt) }>{ utils.FormatTimeElapsedUnix(pr.CreatedAt) }</li>
+							}
+						</ul>
+						<ul class="repo-title-list">
+							for _, pr := range data.PullRequests {
+								<li title={ pr.Title }>
+									<a href={ templ.URL(getPRURL(data.Source, data.Path, pr.Number)) } target="_blank" rel="noreferrer">
+										{ pr.Title }
+									</a>
+								</li>
+							}
+						</ul>
+					</div>
+				</div>
+			}
+			if len(data.Issues) > 0 {
+				<div class="repo-section">
+					<a class="repo-section-link" href={ templ.URL(getIssuesURL(data.Source, data.Path)) } target="_blank" rel="noreferrer">
+						Open Issues
+						<span class="count">({ strconv.Itoa(data.OpenIssues) })</span>
+					</a>
+					<div class="repo-item-grid">
+						<ul class="repo-time-list">
+							for _, issue := range data.Issues {
+								<li data-created-at={ fmt.Sprintf("%d", issue.CreatedAt) }>{ utils.FormatTimeElapsedUnix(issue.CreatedAt) }</li>
+							}
+						</ul>
+						<ul class="repo-title-list">
+							for _, issue := range data.Issues {
+								<li title={ issue.Title }>
+									<a href={ templ.URL(getIssueURL(data.Source, data.Path, issue.Number)) } target="_blank" rel="noreferrer">
+										{ issue.Title }
+									</a>
+								</li>
+							}
+						</ul>
+					</div>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Error fetching repository.</p>
+				<p class="error-details" title={ data.FetchError }>{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="repos-loading-state">
+				<div class="spinner"></div>
+				<p>Loading { data.RepositoryIdentifier }...</p>
+			</div>
+		}
+	</div>
+}

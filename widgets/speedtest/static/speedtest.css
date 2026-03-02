@@ -1,0 +1,94 @@
+.speedtest-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: var(--spacing-4);
+}
+
+.speedtest-summary {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.speed-metric .metric-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-bold);
+  line-height: 1.1;
+}
+.speed-metric .metric-label {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+}
+
+.speedtest-action {
+  text-align: center;
+}
+
+.speedtest-content.htmx-request .btn[data-action="start-test"] {
+  display: none;
+}
+.speedtest-content:not(.htmx-request) .htmx-indicator {
+  display: none;
+}
+.speedtest-content .htmx-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: var(--primary);
+}
+
+.speedtest-history .history-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.6);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--spacing-1);
+}
+.speedtest-history .history-toggle .icon {
+  transition: transform 200ms ease;
+}
+.speedtest-content.history-open .history-toggle .icon {
+  transform: rotate(0deg);
+}
+
+.history-toggle .icon {
+  transform: rotate(180deg);
+}
+
+/* .history-details {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 300ms ease-in-out;
+} */
+/* .history-details.history-open table {
+  max-height: 300px;
+  overflow-y: hidden;
+} */
+.history-details table {
+  width: 100%;
+  font-size: var(--font-size-xs);
+  text-align: center;
+  border-collapse: collapse;
+}
+.history-details th {
+  font-weight: var(--font-semibold);
+  padding: var(--spacing-1) 0;
+  border-bottom: 1px solid var(--base-300);
+}
+.history-details td {
+  padding: var(--spacing-1) 0;
+  border-bottom: 1px solid var(--base-200);
+}

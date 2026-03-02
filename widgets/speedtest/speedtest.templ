@@ -1,0 +1,104 @@
+package speedtest
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ SpeedTestWidgetTemplate(widgetID string, data SpeedTestData, avgDownload, avgUpload float64, avgPing int) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content speedtest-content"
+		data-visibility-container
+	>
+		<div class="speedtest-summary">
+			<div class="speed-metric">
+				<div class="metric-value">
+					if len(data.History) > 0 {
+						{ fmt.Sprintf("%.1f", avgDownload) }
+					} else {
+						-
+					}
+				</div>
+				<div class="metric-label">
+					↓
+					Download
+				</div>
+			</div>
+			<div class="speed-metric">
+				<div class="metric-value">
+					if len(data.History) > 1 {
+						{ fmt.Sprintf("%.1f", avgUpload) }
+					} else {
+						-
+					}
+				</div>
+				<div class="metric-label">
+					↑
+					Upload
+				</div>
+			</div>
+			<div class="speed-metric">
+				<div class="metric-value">
+					if len(data.History) > 0 {
+						{ fmt.Sprintf("%d", avgPing) }
+					} else {
+						-
+					}
+				</div>
+				<div class="metric-label">Ping</div>
+			</div>
+		</div>
+		<div class="speedtest-action">
+			<button
+				class="btn btn-primary"
+				data-action="start-test"
+				hx-post={ fmt.Sprintf("/widgets/%s/force-update", widgetID) }
+				hx-indicator={ "#widget-content-" + widgetID }
+				hx-swap="none"
+			>
+				Start Test
+			</button>
+			<div class="htmx-indicator">
+				<div class="spinner"></div>
+				<span>Testing...</span>
+			</div>
+		</div>
+		if len(data.History) > 0 {
+			<div class="speedtest-history">
+				<button
+					class="history-toggle"
+					data-visibility-toggle
+				>
+					<span>Show History</span>
+					@icons.ChevronDown("icon-sm")
+				</button>
+				<div data-visibility-target class="history-details is-hidden">
+					<table>
+						<thead>
+							<tr>
+								<th>When</th>
+								<th>Down (Mbps)</th>
+								<th>Up (Mbps)</th>
+								<th>Ping (ms)</th>
+							</tr>
+						</thead>
+						<tbody>
+							for i, result := range data.History {
+								if i < 10 {
+									<tr>
+										<td data-created-at={ fmt.Sprintf("%d", result.Timestamp) }>{ utils.FormatTimeElapsedUnix(result.Timestamp) }</td>
+										<td>{ fmt.Sprintf("%.1f", result.Download) }</td>
+										<td>{ fmt.Sprintf("%.1f", result.Upload) }</td>
+										<td>{ fmt.Sprintf("%d", result.Ping) }</td>
+									</tr>
+								}
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	</div>
+}

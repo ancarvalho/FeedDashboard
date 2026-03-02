@@ -1,0 +1,91 @@
+package weather
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func absInt(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
+}
+
+templ WeatherWidgetTemplate(widgetID string, data WeatherData) {
+	{{
+		var timeLabels []string
+		if data.HourFormat == "24h" {
+			timeLabels = timeLabels24h[:]
+		} else {
+			timeLabels = timeLabels12h[:]
+		}
+	}}
+	<div
+		id={ "widget-content-" + widgetID }
+		class={
+			"widget-actual-content weather-widget-container",
+			templ.KV("weather-widget-container--error", data.FetchError != "" && (data.Weather == nil || data.Place == nil)),
+			templ.KV("weather-widget-container--loading", data.FetchError == "" && (data.Weather == nil || data.Place == nil)),
+		}
+	>
+		if data.Weather != nil && data.Place != nil {
+			<div class="weather-content__status">
+				<div class="weather-status__primary">{ data.Weather.WeatherCodeAsString() }</div>
+				<div class="weather-status__secondary">
+					Feels like { strconv.Itoa(data.Weather.ApparentTemperature) }°
+					if data.Units == "metric" {
+						C
+					} else {
+						F
+					}
+				</div>
+			</div>
+			<div class="weather-content__chart">
+				for i, column := range data.Weather.Columns {
+					<div class={ "weather-column", templ.KV("weather-column-current", i == data.Weather.CurrentColumn) }>
+						if column.HasPrecipitation {
+							<div class="weather-column-rain"></div>
+						}
+						if i >= data.Weather.SunriseColumn && i <= data.Weather.SunsetColumn {
+							<div
+								class={
+									"weather-column-daylight",
+									templ.KV("weather-column-daylight-sunrise", i == data.Weather.SunriseColumn),
+									templ.KV("weather-column-daylight-sunset", i == data.Weather.SunsetColumn),
+								}
+							></div>
+						}
+						<div class={ "weather-column-value", templ.KV("weather-column-value-negative", column.Temperature < 0) }>
+							{ strconv.Itoa(absInt(column.Temperature)) }
+						</div>
+						<div class="weather-bar" { templ.Attributes{"style": fmt.Sprintf("--weather-bar-height: %.2f", column.Scale)}... }></div>
+						<div class="weather-column-time">{ timeLabels[i] }</div>
+					</div>
+				}
+			</div>
+			if !data.HideLocation {
+				<div class="weather-content__location">
+					<div class="weather-location__icon"></div>
+					<div class="weather-location__name">
+						{ data.Place.Name }
+						if data.ShowAreaName && data.Place.Area != "" {
+							, { data.Place.Area }
+						}
+						, { data.Place.Country }
+					</div>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load weather for <strong>{ data.Location }</strong>.</p>
+				<p class="weather-error__details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading weather for { data.Location }...</p>
+			</div>
+		}
+	</div>
+}

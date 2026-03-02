@@ -1,0 +1,45 @@
+package changedetection
+
+import (
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ ChangeDetectionWidgetTemplate(widgetID string, data ChangeDetectionData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content"
+	>
+		if len(data.Watches) > 0 {
+			<ul
+				class="list-stack collapsible-container"
+				data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+			>
+				for i, watch := range data.Watches {
+					<li class="collapsible-item" data-item-index={ fmt.Sprintf("%d", i) }>
+						<a class="change-detection-item__title" href={ templ.SafeURL(watch.URL) } target="_blank" rel="noreferrer">{ watch.Title }</a>
+						<ul class="list-horizontal">
+							<li data-created-at={ fmt.Sprintf("%d", watch.LastChanged) }>{ utils.FormatTimeElapsedUnix(watch.LastChanged) }</li>
+						</ul>
+					</li>
+				}
+			</ul>
+			if data.CollapseAfter > 0 && len(data.Watches) > data.CollapseAfter {
+				<div class="footer-actions">
+					<button type="button" class="btn btn-ghost btn-xs show-more-btn">
+						Show More ({ fmt.Sprintf("%d", len(data.Watches)-data.CollapseAfter) } hidden)
+					</button>
+				</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Error fetching changes: { data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading changes...</p>
+			</div>
+		}
+	</div>
+}

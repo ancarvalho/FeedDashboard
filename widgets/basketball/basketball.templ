@@ -1,0 +1,303 @@
+package basketball
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+)
+
+func parseAndFormatDate(dateStr string) string {
+	if dateStr == "" {
+		return "Today"
+	}
+	t, err := time.Parse("20060102", dateStr)
+	if err != nil {
+		return "Invalid Date"
+	}
+
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	target := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, now.Location())
+
+	daysDiff := int(target.Sub(today).Hours() / 24)
+
+	switch daysDiff {
+	case 0:
+		return "Today"
+	case -1:
+		return "Yesterday"
+	case 1:
+		return "Tomorrow"
+	default:
+		return t.Format("Mon, Jan 2")
+	}
+}
+
+templ BasketballWidgetTemplate(widgetID string, data BasketballData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content bball-content"
+		data-collapse-container
+		data-collapse-after={ fmt.Sprint(data.CollapseAfter) }
+	>
+		<div class="bball-date-nav">
+			<button
+				class="btn btn-ghost btn-sm"
+				title="Previous Day"
+				hx-get={ fmt.Sprintf("/widgets/%s/interact/change_date?direction=prev", widgetID) }
+				hx-swap="none"
+			>
+				@icons.ChevronDown("icon icon-left")
+			</button>
+			<button
+				class="date-display"
+				title="Go to Today"
+				hx-get={ fmt.Sprintf("/widgets/%s/interact/change_date?direction=today", widgetID) }
+				hx-swap="none"
+			>
+				{ parseAndFormatDate(data.CurrentDate) }
+			</button>
+			<button
+				class="btn btn-ghost btn-sm"
+				title="Next Day"
+				hx-get={ fmt.Sprintf("/widgets/%s/interact/change_date?direction=next", widgetID) }
+				hx-swap="none"
+			>
+				@icons.ChevronDown("icon icon-right")
+			</button>
+		</div>
+		if len(data.MatchesByLeague) > 0 {
+			{{ 
+				globalIdx := 0 
+				totalMatches := 0
+				for _, l := range data.MatchesByLeague { totalMatches += len(l.Matches) }
+			}}
+			<div class="bball-scroll-container" data-collapsible-list>
+				for _, league := range data.MatchesByLeague {
+					<div class="bball-league-group">
+						<div class="bball-league-header">
+							if league.LogoURL != "" {
+								<img src={ league.LogoURL } alt={ league.Name } class="bball-league-logo"/>
+							}
+							<span class="bball-league-name">{ league.Name }</span>
+						</div>
+						<div class="bball-match-list">
+							for _, match := range league.Matches {
+								@MatchRow(widgetID, data, match, globalIdx)
+								{{ globalIdx++ }}
+							}
+						</div>
+					</div>
+				}
+				if data.CollapseAfter > 0 && totalMatches > data.CollapseAfter {
+					<div class="collapsible-footer">
+						<button class="btn btn-ghost btn-xs collapsible-toggle" data-collapse-toggle>
+							Show More
+						</button>
+					</div>
+				}
+			</div>
+		} else if data.FetchError != "" {
+			<div class="bball-loading-state"><p class="text-error">Could not load match data: { data.FetchError }</p></div>
+		} else {
+			<div class="bball-loading-state">
+				if data.LastFetchedAt != 0 {
+					<p>No matches scheduled for this date.</p>
+				} else {
+					<div class="spinner"></div>
+					<p>Loading matches...</p>
+				}
+			</div>
+		}
+	</div>
+}
+
+func isTeamFavorite(favs string, teamName string) bool {
+	lines := strings.Split(favs, "\n")
+	for _, l := range lines {
+		if strings.EqualFold(strings.TrimSpace(l), teamName) {
+			return true
+		}
+	}
+	return false
+}
+
+templ MatchRow(widgetID string, data BasketballData, match Match, globalIdx int) {
+	<div
+		data-popover-type="html"
+		data-popover-position="above"
+		class={ "bball-match-row-wrapper", "bball-status-" + match.Status.State, templ.KV("is-favorite", match.IsFavorite), templ.KV("collapsed-item", data.CollapseAfter > 0 && globalIdx >= data.CollapseAfter) }
+		if len(match.HomeTeam.Stats) > 0 {
+			data-visibility-container
+		}
+		data-item-index={ fmt.Sprint(globalIdx) }
+		if data.CollapseAfter > 0 && globalIdx >= data.CollapseAfter {
+			style="display: none;"
+		}
+	>
+		<div class="bball-match-row">
+			@TeamColumn(widgetID, data, match.HomeTeam)
+			<div class="bball-match-center-column">
+				if match.Status.State == "pre" {
+					<div class="bball-match-time" data-utc-time={ fmt.Sprintf("%d", match.Date) }>{ utils.FormatTimeElapsedUnix(match.Date) }</div>
+				} else {
+					<div class="bball-match-score">{ match.HomeTeam.Score } - { match.AwayTeam.Score }</div>
+					if match.Status.State == "in" {
+						<div class="bball-match-status-clock">{ match.Status.DisplayClock } - Q{ fmt.Sprintf("%d", match.Status.Period) }</div>
+					} else {
+						<div class="bball-match-status-clock">{ match.Status.ShortDetail }</div>
+					}
+				}
+			</div>
+			@TeamColumn(widgetID, data, match.AwayTeam)
+			@MatchPopoverCard(match)
+		</div>
+		if len(match.HomeTeam.Stats) > 0 && match.Status.State == "in" {
+			<div class="bball-details-container is-hidden" data-visibility-target>
+				@MatchDetails(match)
+			</div>
+			<div class="bball-stats-toggle">
+				<button class="btn btn-ghost btn-xs" data-visibility-toggle>
+					<span>Stats</span>
+					@icons.ChevronDown("icon-xs")
+				</button>
+			</div>
+		}
+	</div>
+}
+
+templ TeamColumn(widgetID string, data BasketballData, team Team) {
+	<div class="bball-team-column">
+		<div class="bball-team-logo-container">
+			if team.Logo != "" {
+				<img src={ team.Logo } alt={ team.Name } class="bball-team-logo"/>
+			} else {
+				<div class="bball-team-logo-placeholder">
+					@icons.Icon("shield", "icon")
+				</div>
+			}
+			<button
+				class={ "btn-favorite-team", templ.KV("active", isTeamFavorite(data.FavoriteTeams, team.Name)) }
+				hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_favorite", widgetID) }
+				hx-vals={ fmt.Sprintf(`{"team": %q}`, team.Name) }
+				hx-swap="none"
+				title="Toggle Favorite Team"
+			>
+				if isTeamFavorite(data.FavoriteTeams, team.Name) {
+					@icons.HeartFilled("icon-xs favorite-icon")
+				} else {
+					@icons.Heart("icon-xs favorite-icon")
+				}
+			</button>
+		</div>
+		<div class="bball-team-text">
+			<span class="bball-team-location">{ team.Location }</span>
+			<span class={ "bball-team-name", templ.KV("winner", team.IsWinner) }>{ team.Name }</span>
+		</div>
+	</div>
+}
+
+templ MatchPopoverCard(match Match) {
+	<div data-popover-html style="display: none;">
+		<div class="bball-popover-card">
+			<div class="bball-popover-teams">
+				<span>{ match.HomeTeam.Location } { match.HomeTeam.Name }</span>
+				<span>vs</span>
+				<span>{ match.AwayTeam.Location } { match.AwayTeam.Name }</span>
+			</div>
+			<div class="bball-popover-section">
+				<div class="bball-popover-label">Venue</div>
+				<div class="bball-popover-value">{ match.Venue }</div>
+			</div>
+			if match.Odds != "" {
+				<div class="bball-popover-section">
+					<div class="bball-popover-label">Odds</div>
+					<div class="bball-popover-value bball-popover-odds">{ match.Odds }</div>
+				</div>
+			}
+		</div>
+	</div>
+}
+
+templ MatchDetails(match Match) {
+	<div class="bball-details-content">
+		<div class="bball-stats-header">
+			<div>{ match.HomeTeam.Abbrev }</div>
+			<div>STAT</div>
+			<div>{ match.AwayTeam.Abbrev }</div>
+		</div>
+		<div class="bball-stats-grid">
+			@StatRow(match.HomeTeam, match.AwayTeam, "FG")
+			@StatRow(match.HomeTeam, match.AwayTeam, "3PT")
+			@StatRow(match.HomeTeam, match.AwayTeam, "FT")
+			@StatRow(match.HomeTeam, match.AwayTeam, "REB")
+			@StatRow(match.HomeTeam, match.AwayTeam, "AST")
+			@StatRow(match.HomeTeam, match.AwayTeam, "TO")
+		</div>
+		if len(match.Commentary) > 0 {
+			<div class="bball-match-commentary">
+				<div class="bball-commentary-header">Live Commentary</div>
+				for _, item := range match.Commentary {
+					<div class="bball-commentary-item">
+						<span class="bball-commentary-clock">{ item.Clock }</span>
+						<span class="bball-commentary-text">{ item.Text }</span>
+					</div>
+				}
+			</div>
+		}
+	</div>
+}
+
+templ StatRow(home Team, away Team, statName string) {
+	{{
+
+	var homeVal, awayVal = "0-0", "0-0"
+	var homePct, awayPct = 0.0, 0.0
+	for _, s := range home.Stats {
+		if s.Name == statName {
+			homeVal = s.Value
+			if parts := strings.Split(s.Value, "-"); len(parts) == 2 {
+				made, _ := strconv.ParseFloat(parts[0], 64)
+				att, _ := strconv.ParseFloat(parts[1], 64)
+				if att > 0 {
+					homePct = (made / att) * 100
+				}
+			} else {
+				homePct, _ = strconv.ParseFloat(s.Value, 64)
+			}
+		}
+	}
+	for _, s := range away.Stats {
+		if s.Name == statName {
+			awayVal = s.Value
+			if parts := strings.Split(s.Value, "-"); len(parts) == 2 {
+				made, _ := strconv.ParseFloat(parts[0], 64)
+				att, _ := strconv.ParseFloat(parts[1], 64)
+				if att > 0 {
+					awayPct = (made / att) * 100
+				}
+			} else {
+				awayPct, _ = strconv.ParseFloat(s.Value, 64)
+			}
+		}
+	}
+
+	total := homePct + awayPct
+	}}
+	if total > 0 {
+		{{
+		homeWidth := (homePct / total) * 100
+		awayWidth := (awayPct / total) * 100
+		}}
+		<div class="stat-row">
+			<div class="stat-value">{ homeVal }</div>
+			<div class="stat-label">{ statName }</div>
+			<div class="stat-value">{ awayVal }</div>
+			<div class="stat-bar-container">
+				<div class="stat-bar stat-bar-home" { templ.Attributes{"style": fmt.Sprintf("width: %f%%;", homeWidth)}... }></div>
+				<div class="stat-bar stat-bar-away" { templ.Attributes{"style": fmt.Sprintf("width: %f%%;", awayWidth)}... }></div>
+			</div>
+		</div>
+	}
+}

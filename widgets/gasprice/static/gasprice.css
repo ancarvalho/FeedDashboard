@@ -1,0 +1,135 @@
+.gas-price-content {
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+}
+
+.gas-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: hsla(var(--base-content) / 0.5);
+  flex-grow: 1;
+}
+
+.gas-price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.gas-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--base-200);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-3);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--base-300);
+  background-image: radial-gradient(
+    circle at top left,
+    hsla(40, 80%, 80%, 0.22),
+    transparent 50%
+  );
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+.gas-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: hsla(var(--primary) / 0.5);
+}
+
+.gas-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+.network-icon {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.network-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.network-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gas-card__body {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  text-align: center;
+  margin-bottom: var(--spacing-3);
+}
+
+.gas-card__main-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.main-tier__fee {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+  line-height: 1;
+}
+.main-tier__value {
+  font-size: 2rem;
+  font-weight: var(--font-bold);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.main-tier__unit {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-medium);
+  color: hsla(var(--primary) / 0.8);
+}
+.main-tier__cost {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-semibold);
+  color: var(--base-content);
+}
+.main-tier__time {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+}
+
+.price-tier--side {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 2px;
+}
+.price-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: var(--font-semibold);
+  color: hsla(var(--base-content) / 0.6);
+}
+.price-value-small {
+  font-weight: var(--font-medium);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.price-cost-small {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+}

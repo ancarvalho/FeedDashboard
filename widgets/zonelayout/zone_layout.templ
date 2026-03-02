@@ -1,0 +1,41 @@
+package zonelayout
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ ZoneLayoutWidgetTemplate(widgetID string, gridColSpan uint8, childWidgets []templ.Component) {
+	<div class="zone-layout-body" id={ "widget-container-" + widgetID }>
+		<div
+			class="widget-container zone-widgets-container"
+			id={ "widget-content-" + widgetID }
+			data-parent-widget-id={ widgetID }
+			{ templ.Attributes{"style": fmt.Sprintf("--parent-grid-span: %d;", gridColSpan)}... }
+		>
+			for _, child := range childWidgets {
+				@child
+			}
+		</div>
+		<div class="empty-zone-message">
+			This zone is empty.
+			<span class="editing-controls">Drag a widget here or click "Add Widget" in its header!</span>
+		</div>
+	</div>
+}
+
+templ ZoneLayoutHeaderAddon(widgetID string) {
+	<button
+		type="button"
+		class="btn btn-secondary btn-xs editing-controls"
+		title="Add Widget to this Zone"
+		hx-get={ fmt.Sprintf("/widgets/add-form?parent_id=%s", widgetID) }
+		hx-target="#modal-content"
+		hx-swap="innerHTML"
+		data-modal-action="open"
+		data-modal-target="#mainModal"
+	>
+		@icons.Plus("icon-sm")
+		Add Widget
+	</button>
+}

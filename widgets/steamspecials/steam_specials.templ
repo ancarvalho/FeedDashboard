@@ -1,0 +1,133 @@
+package steamspecials
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+	"time"
+)
+
+templ SteamSpecialsWidgetTemplate(widgetID string, data SteamSpecialsData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content steam-specials-content">
+		<button
+			class="btn-floating-action"
+			title="Manage Tracked Games"
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/show_tracking_manager", widgetID) }
+			hx-target="#modal-content"
+			hx-swap="innerHTML"
+		>
+			@icons.Heart("icon-sm")
+		</button>
+		if len(data.Items) > 0 {
+			switch data.Style {
+				case "horizontal-cards":
+					<div class="steam-carousel-container">
+						for _, game := range data.Items {
+							@GameCard(game)
+						}
+					</div>
+				default:
+					<div class="steam-grid">
+						for _, game := range data.Items {
+							@GameCard(game)
+						}
+					</div>
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load Steam specials.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="loading-state">
+				<div class="spinner"></div>
+				<p>Loading Steam deals...</p>
+			</div>
+		}
+	</div>
+}
+
+templ GameCard(game GameInfo) {
+	<a href={ templ.SafeURL(game.URL) } target="_blank" rel="noopener noreferrer" class="game-card">
+		<div class="game-card-image-wrapper">
+			<img src={ game.ImageURL } alt={ game.Name } loading="lazy" class="game-card-image"/>
+			<div class="game-card-platforms">
+				if game.WindowsAvailable {
+					<span title="Windows">
+						@icons.Icon("brand-windows", "icon-xs")
+					</span>
+				}
+				if game.MacAvailable {
+					<span title="macOS">
+						@icons.Icon("brand-apple", "icon-xs")
+					</span>
+				}
+				if game.LinuxAvailable {
+					<span title="Linux / SteamOS">
+						@icons.Icon("simple-icons:linux", "icon-xs")
+					</span>
+				}
+			</div>
+		</div>
+		<div class="game-card-info">
+			<h4 class="game-card-title">{ game.Name }</h4>
+			<div class="game-card-footer">
+				<div class="game-card-price-info">
+					<div class="discount-badge">-{ fmt.Sprintf("%d%%", game.DiscountPercent) }</div>
+					<div class="price-block">
+						<div class="original-price">{ game.OriginalPrice }</div>
+						<div class="final-price">{ game.FinalPrice } { game.Currency }</div>
+					</div>
+				</div>
+				<div class="discount-expiry" data-utc-date={ fmt.Sprintf("%d", game.DiscountExpiresAt) }>
+					Ends: { time.Unix(game.DiscountExpiresAt, 0).Format("Jan 2") }
+				</div>
+			</div>
+		</div>
+	</a>
+}
+
+templ TrackingManagerModal(widgetID string, tracked map[string]int64) {
+	<div class="tracking-manager-body">
+		<form
+			hx-post={ fmt.Sprintf("/widgets/%s/interact/add_tracked_game", widgetID) }
+			hx-target="#modal-content"
+			hx-swap="innerHTML"
+			class="tracking-manager__form"
+		>
+			<div class="form-group">
+				<label class="tracking-modal__section-title">Add Game to Track</label>
+				<div class="tracking-manager__input-group">
+					<input type="text" name="item" class="input-form" placeholder="Game Name or AppID..." required/>
+					<button type="submit" class="btn btn-primary">Add</button>
+				</div>
+			</div>
+		</form>
+		<label class="tracking-modal__section-title">Currently Tracking</label>
+		if len(tracked) == 0 {
+			<div class="tracking-manager-empty">
+				No games tracked yet.
+			</div>
+		} else {
+			<div class="tracking-manager__list">
+				for game, addedAt := range tracked {
+					<div class="tracking-item">
+						<div class="tracking-item__info">
+							<span class="tracking-item__name">{ game }</span>
+							<span class="tracking-item__timestamp" data-utc-time={ fmt.Sprintf("%d", addedAt) } title={ utils.FormatTimeElapsedUnix(addedAt) }>{ utils.FormatTimeElapsedUnix(addedAt) }</span>
+						</div>
+						<button
+							class="btn btn-ghost btn-xs text-error"
+							hx-post={ fmt.Sprintf("/widgets/%s/interact/remove_tracked_game", widgetID) }
+							hx-vals={ fmt.Sprintf(`{"item": %q}`, game) }
+							hx-target="#modal-content"
+							hx-swap="innerHTML"
+						>
+							@icons.Trash("icon-xs")
+						</button>
+					</div>
+				}
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,388 @@
+@keyframes bball-fade-in {
+  from { opacity: 0.8; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bball-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  animation: bball-fade-in 0.4s ease-out;
+}
+.bball-date-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-bottom: 1px solid var(--base-300);
+  flex-shrink: 0;
+}
+.bball-date-nav .date-display {
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+  background: none;
+  border: none;
+  color: var(--base-content);
+}
+.bball-date-nav .date-display:hover {
+  background-color: var(--base-200);
+}
+.bball-date-nav .icon-left {
+  transform: rotate(90deg);
+}
+.bball-date-nav .icon-right {
+  transform: rotate(-90deg);
+}
+
+.bball-scroll-container {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.bball-loading-state,
+.bball-content .widget-error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: hsla(var(--base-content) / 0.5);
+  height: 100%;
+  padding: var(--spacing-4);
+  text-align: center;
+}
+.bball-loading-state .error-details {
+  font-size: var(--font-size-xs);
+  font-family: monospace;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.bball-league-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--base-200);
+  border-bottom: 1px solid var(--base-300);
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+}
+.bball-league-logo {
+  height: 2rem;
+  width: auto;
+  object-fit: contain;
+}
+.bball-league-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-lg);
+}
+
+.bball-league-group + .bball-league-group {
+  margin-top: var(--spacing-4);
+}
+
+.bball-match-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.bball-match-row-wrapper {
+  position: relative;
+  border-bottom: 1px solid var(--base-200);
+}
+.bball-match-row-wrapper:hover {
+  background-color: hsla(var(--base-content) / 0.02);
+}
+.bball-match-row-wrapper.is-favorite {
+  background-color: hsla(var(--warning) / 0.05);
+  border-left: 3px solid var(--warning);
+}
+.bball-match-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+}
+
+.bball-team-column {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.bball-team-logo-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bball-team-logo-container .btn-favorite-team {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  z-index: 2;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.bball-match-row > .bball-team-column:first-child {
+  flex-direction: row-reverse;
+}
+.bball-match-row > .bball-team-column:last-child {
+  justify-content: flex-end;
+}
+.bball-team-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bball-match-row > .bball-team-column:last-child .bball-team-text {
+  align-items: flex-end;
+}
+.bball-team-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.bball-team-logo-placeholder {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--base-100);
+  border-radius: 50%;
+  color: hsla(var(--base-content) / 0.3);
+}
+.bball-team-location {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bball-team-name {
+  font-weight: var(--font-bold);
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bball-match-center-column {
+  text-align: center;
+}
+.bball-match-time {
+  font-weight: var(--font-semibold);
+  font-size: 0.9rem;
+}
+.bball-match-date {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.6);
+}
+.bball-match-score {
+  font-size: 1.75rem;
+  font-weight: var(--font-bold);
+  letter-spacing: 0.05em;
+}
+.bball-match-status-clock {
+  font-size: var(--font-size-xs);
+  color: var(--error);
+  font-weight: var(--font-semibold);
+  animation: bball-pulse 1.5s infinite;
+}
+.bball-status-post .bball-match-status-clock {
+  color: hsla(var(--base-content) / 0.7);
+  animation: none;
+}
+@keyframes bball-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.bball-popover-card {
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  pointer-events: none;
+}
+.bball-popover-card.popover-flip {
+  bottom: auto;
+  top: 100%;
+}
+.bball-match-row-wrapper.is-hovered .bball-popover-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.bball-popover-teams {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: var(--font-semibold);
+  padding-bottom: var(--spacing-2);
+  border-bottom: 1px solid var(--base-200);
+  text-align: center;
+}
+.bball-popover-teams span:nth-child(1) {
+  flex: 1;
+  text-align: left;
+}
+.bball-popover-teams span:nth-child(2) {
+  color: hsla(var(--base-content) / 0.5);
+}
+.bball-popover-teams span:nth-child(3) {
+  flex: 1;
+  text-align: right;
+}
+.bball-popover-section {
+  font-size: var(--font-size-sm);
+}
+.bball-popover-label {
+  font-size: var(--font-size-xs);
+  color: hsla(var(--base-content) / 0.6);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.bball-popover-value {
+  font-weight: var(--font-medium);
+}
+.bball-popover-odds {
+  font-family: monospace;
+  font-size: var(--font-size-xs);
+}
+
+.bball-stats-toggle {
+  text-align: center;
+  padding: var(--spacing-1) 0;
+  background-color: var(--base-200);
+  cursor: pointer;
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+.bball-stats-toggle:hover {
+  background-color: var(--base-300);
+}
+.bball-stats-toggle .btn .icon {
+  transition: transform 300ms ease;
+}
+.bball-match-row-wrapper.stats-open .bball-stats-toggle .icon {
+  transform: rotate(180deg);
+}
+.bball-match-row-wrapper.stats-open {
+  padding-bottom: 0;
+}
+.bball-details-container {
+  background-color: var(--base-200);
+}
+.bball-details-content {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+.bball-stats-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  text-align: center;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  padding-bottom: var(--spacing-1);
+  color: hsla(var(--base-content) / 0.8);
+}
+.bball-stats-header div:first-child {
+  text-align: left;
+}
+.bball-stats-header div:last-child {
+  text-align: right;
+}
+.bball-stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+.bball-stat-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+}
+.bball-stat-value {
+  font-weight: var(--font-semibold);
+}
+.bball-stat-label {
+  color: hsla(var(--base-content) / 0.7);
+  font-size: var(--font-size-xs);
+}
+.bball-stat-bar-container {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  height: 6px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background-color: var(--base-300);
+  margin-top: 2px;
+}
+.bball-stat-bar-home {
+  background-color: var(--primary);
+}
+.bball-stat-bar-away {
+  background-color: hsla(var(--base-content) / 0.5);
+}
+
+.bball-match-commentary {
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-2);
+  border-top: 1px dashed var(--base-300);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+.bball-commentary-header {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: var(--spacing-1);
+}
+.bball-commentary-item {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  display: flex;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1);
+  background: hsla(var(--base-content) / 0.03);
+  border-radius: var(--radius-sm);
+}
+.bball-commentary-clock {
+  font-weight: var(--font-bold);
+  color: var(--error);
+  white-space: nowrap;
+  min-width: 3.5rem;
+}
+.bball-commentary-text {
+  color: var(--base-content);
+}

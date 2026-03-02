@@ -1,0 +1,79 @@
+package notes
+
+import (
+	"FeedDashboard/templates/icons"
+	"FeedDashboard/utils"
+	"fmt"
+)
+
+templ NotesWidgetTemplate(widgetID string, data NotesData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content notes-content"
+		data-widget-id={ widgetID }
+	>
+		@templ.JSONScript("all-notes", data)
+		<div class="notes-content-interactive-area">
+			@NoteList(widgetID, data)
+			@NoteDetailPane(widgetID, data)
+		</div>
+	</div>
+}
+
+templ NoteList(widgetID string, data NotesData) {
+	<div class="note-pane note-list-pane">
+		<div class="notes-header">
+			if data.Title != "" {
+				<h4 class="notes-main-title">{ data.Title }</h4>
+			} else {
+				<div class="notes-title-spacer"></div>
+			}
+			<button
+				type="button"
+				class="btn btn-ghost-primary btn-xs"
+				data-note-action="add"
+				title="Add a new Note"
+			>
+				@icons.Plus("icon-sm")
+			</button>
+		</div>
+		<ul class="notes-list">
+			if len(data.Notes) == 0 {
+				<li class="notes-empty-state">No notes yet. Create one!</li>
+			}
+			for _, note := range data.Notes {
+				<li
+					class="note-item"
+					data-note-action="view"
+					data-note-id={ note.ID }
+					data-utc-time={ fmt.Sprintf("%d", note.UpdatedAt) }
+				>
+					<span class="note-item-indicator-dot"></span>
+					<span class="note-item-title">{ note.Title }</span>
+					<div class="note-item-time">{ utils.FormatTimeElapsedUnix(note.UpdatedAt) }</div>
+					<button
+						class="btn btn-error-outline btn-xs"
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_note?noteID=%s", widgetID, note.ID) }
+						hx-swap="none"
+						hx-confirm="Are you sure?"
+					>
+						@icons.Trash("icon-sm")
+					</button>
+				</li>
+			}
+		</ul>
+	</div>
+}
+
+templ NoteDetailPane(widgetID string, data NotesData) {
+	<div class="note-pane note-detail-pane"></div>
+}
+
+func findNote(data NotesData, noteID string) NoteItem {
+	for _, n := range data.Notes {
+		if n.ID == noteID {
+			return n
+		}
+	}
+	return NoteItem{}
+}

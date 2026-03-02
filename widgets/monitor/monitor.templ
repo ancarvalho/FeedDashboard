@@ -1,0 +1,151 @@
+package monitor
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+	"strconv"
+)
+
+templ MonitorWidgetTemplate(widgetID string, data MonitorData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content monitor-content">
+		if len(data.Statuses) > 0 {
+			if data.Style == "compact" {
+				@CompactView(data)
+			} else {
+				@DefaultView(data)
+			}
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Error fetching site statuses.</p>
+				<p class="widget-error-detail">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="monitor-loading-state">
+				<div class="spinner"></div>
+				<p>Checking site statuses...</p>
+			</div>
+		}
+	</div>
+}
+
+templ DefaultView(data MonitorData) {
+	if ! (data.ShowFailingOnly && !data.HasFailing) {
+		<ul class="monitor-list-default">
+			for _, status := range data.Statuses {
+				if data.ShowFailingOnly && status.StatusStyle == "ok" {
+					continue
+				}
+				@DefaultSite(data.Sites[status.ConfigIndex], status)
+			}
+		</ul>
+	} else {
+		@AllSitesOnline()
+	}
+}
+
+templ CompactView(data MonitorData) {
+	if ! (data.ShowFailingOnly && !data.HasFailing) {
+		<ul class="monitor-list-compact">
+			for _, status := range data.Statuses {
+				if data.ShowFailingOnly && status.StatusStyle == "ok" {
+					continue
+				}
+				@CompactSite(data.Sites[status.ConfigIndex], status)
+			}
+		</ul>
+	} else {
+		@AllSitesOnline()
+	}
+}
+
+templ DefaultSite(site Site, status SiteStatus) {
+	<li class="monitor-site">
+		if site.IconName != "" {
+			@RenderIcon(site.IconName)
+		}
+		<div class="monitor-site-body">
+			<a
+				class="monitor-title"
+				href={ templ.URL(status.FinalURL) }
+				target="_blank"
+				rel="noreferrer"
+			>{ site.Title }</a>
+			<ul class="monitor-meta-list">
+				if status.Error != "" {
+					if status.TimedOut {
+						<li class="text-error">Timed Out</li>
+					} else {
+						<li class="text-error" title={ status.Error }>ERROR</li>
+					}
+				} else {
+					<li title={ fmt.Sprintf("Code: %d", status.StatusCode) }>{ status.StatusText }</li>
+					<li>{ fmt.Sprintf("%dms", status.ResponseTime.Milliseconds()) }</li>
+				}
+			</ul>
+		</div>
+		@StatusIcon(status)
+	</li>
+}
+
+templ CompactSite(site Site, status SiteStatus) {
+	<li class="monitor-site-compact">
+		<a class="monitor-title-compact" href={ templ.URL(status.FinalURL) } target="_blank" rel="noreferrer">{ site.Title }</a>
+		if !status.TimedOut {
+			<div class="monitor-compact-responsetime">{ fmt.Sprintf("%dms", status.ResponseTime.Milliseconds()) }</div>
+		}
+		@StatusIconCompact(status)
+	</li>
+}
+
+templ StatusIcon(status SiteStatus) {
+	<div class="monitor-site-status-icon">
+		if status.StatusStyle == "ok" {
+			<div title={ "Status: " + strconv.Itoa(status.StatusCode) }>
+				@icons.CheckCircle("text-success")
+			</div>
+		} else {
+			if status.Error != "" {
+				<div title={ status.Error }>
+					@icons.ExclamationTriangle("text-error")
+				</div>
+			} else {
+				<div title={ "Status: " + strconv.Itoa(status.StatusCode) }>
+					@icons.ExclamationTriangle("text-error")
+				</div>
+			}
+		}
+	</div>
+}
+
+templ StatusIconCompact(status SiteStatus) {
+	<div class="monitor-site-status-icon-compact">
+		if status.StatusStyle == "ok" {
+			<div title={ "Status: " + strconv.Itoa(status.StatusCode) }>
+				@icons.CheckCircle("text-success")
+			</div>
+		} else {
+			if status.Error != "" {
+				<div title={ status.Error }>
+					@icons.ExclamationTriangle("text-error")
+				</div>
+			} else {
+				<div title={ "Status: " + strconv.Itoa(status.StatusCode) }>
+					@icons.ExclamationTriangle("text-error")
+				</div>
+			}
+		}
+	</div>
+}
+
+templ AllSitesOnline() {
+	<div class="monitor-all-online">
+		<p>All sites are online</p>
+		@icons.CheckCircle("icon-md text-success")
+	</div>
+}
+
+templ RenderIcon(name string) {
+	<div class="monitor-site-icon-wrapper">
+		@icons.Icon(name, "monitor-site-icon")
+	</div>
+}

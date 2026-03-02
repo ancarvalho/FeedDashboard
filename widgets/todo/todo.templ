@@ -1,0 +1,102 @@
+package todo
+
+import (
+	"FeedDashboard/templates/icons"
+	"fmt"
+)
+
+templ ToDoWidgetTemplate(widgetID string, data ToDoData) {
+	<div
+		id={ "widget-content-" + widgetID }
+		class="widget-actual-content todo-content"
+	>
+		<div class="todo-header">
+			if data.Title != "" {
+				<h4 class="todo-title">{ data.Title }</h4>
+			} else {
+				<div class="todo-title-spacer"></div>
+			}
+			<div class="todo-actions">
+				<button
+					class="btn btn-error-outline btn-xs btn-icon"
+					hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_completed", widgetID) }
+					hx-swap="none"
+					title="Clear Completed Tasks"
+				>
+					@icons.Trash("icon-sm")
+				</button>
+				<button
+					type="button"
+					class="btn btn-ghost-primary btn-xs btn-icon add-task-toggle-btn"
+					title="Add New Task"
+				>
+					<span class="open-add-task">@icons.Plus("icon-sm")
+</span>
+					<span class="close-add-task">@icons.Close("icon-sm")
+</span>
+				</button>
+			</div>
+		</div>
+		<ul class="todo-list">
+			if len(data.Items) == 0 {
+				<li class="todo-empty-state">
+					<div class="empty-icon">✨</div>
+					<p>You're all caught up!</p>
+				</li>
+			}
+			for _, item := range data.Items {
+				<li class={ "todo-item", templ.KV("completed", item.Completed) }>
+					<div class="todo-item-left">
+						<form
+							hx-post={ fmt.Sprintf("/widgets/%s/interact/toggle_item", widgetID) }
+							hx-swap="none"
+							class="todo-toggle-form"
+						>
+							<input type="hidden" name="itemID" value={ item.ID }/>
+							<div class="custom-checkbox">
+								<input
+									type="checkbox"
+									id={ "item-" + item.ID }
+									if item.Completed {
+										checked
+									}
+									onchange="this.form.requestSubmit()"
+								/>
+								<label for={ "item-" + item.ID }></label>
+							</div>
+							<span class="todo-task-text">{ item.Task }</span>
+						</form>
+					</div>
+					<button
+						class="btn btn-ghost-danger btn-xs todo-delete-btn btn-icon"
+						hx-post={ fmt.Sprintf("/widgets/%s/interact/delete_item", widgetID) }
+						hx-vals={ fmt.Sprintf(`{"itemID": "%s"}`, item.ID) }
+						hx-swap="none"
+						title="Delete Task"
+					>
+						@icons.Trash("icon-xs")
+					</button>
+				</li>
+			}
+		</ul>
+		<div class="todo-footer">
+			<form
+				id={ "add-form-" + widgetID }
+				hx-post={ fmt.Sprintf("/widgets/%s/interact/add_item", widgetID) }
+				hx-swap="none"
+				class="todo-add-form"
+			>
+				<input
+					type="text"
+					name="task"
+					class="input-form todo-input"
+					placeholder="New task..."
+					autocomplete="off"
+				/>
+				<button type="submit" class="btn btn-primary btn-xs btn-icon">
+					@icons.Plus("icon-sm")
+				</button>
+			</form>
+		</div>
+	</div>
+}

@@ -1,0 +1,26 @@
+package device_control
+
+import (
+    "fmt"
+)
+
+templ DeviceControlTemplate(widgetID string) {
+    <div 
+        id={ fmt.Sprintf("widget-%s", widgetID) }
+        class="device-control-widget"
+        data-widget-id={ widgetID }
+    >
+        <div class="device-control-content">
+            <div 
+                id={ fmt.Sprintf("device-list-%s", widgetID) } 
+                class="device-list-container"
+                hx-get="/devices"
+                hx-trigger="load, device_list_updated from:body"
+                hx-target="this"
+                hx-swap="innerHTML"
+            >
+                <p class="empty-list-placeholder">Loading devices...</p>
+            </div>
+        </div>
+    </div>
+}

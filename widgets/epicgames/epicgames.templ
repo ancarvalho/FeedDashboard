@@ -1,0 +1,66 @@
+package epicgames
+
+import (
+	"fmt"
+	"time"
+)
+
+templ EpicGamesWidgetTemplate(widgetID string, data EpicGamesData) {
+	<div id={ "widget-content-" + widgetID } class="widget-actual-content epic-games-content">
+		if len(data.CurrentGames) > 0 || len(data.UpcomingGames) > 0 {
+			<div class="games-container">
+				if len(data.CurrentGames) > 0 {
+					<h4 class="games-section-title">Free Now</h4>
+					<div class="games-grid">
+						for _, game := range data.CurrentGames {
+							@GameCard(game)
+						}
+					</div>
+				}
+				if len(data.UpcomingGames) > 0 {
+					<h4 class="games-section-title">Coming Soon</h4>
+					<div class="games-grid">
+						for _, game := range data.UpcomingGames {
+							@GameCard(game)
+						}
+					</div>
+				}
+			</div>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load games.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Fetching free games...</p>
+			</div>
+		}
+	</div>
+}
+
+templ GameCard(game GameInfo) {
+	<a href={ templ.URL(game.URL) } target="_blank" rel="noopener noreferrer" class="game-card" data-start={ fmt.Sprintf("%d", game.StartDate) } data-end={ fmt.Sprintf("%d", game.EndDate) }>
+		<div class="game-card-image-wrapper">
+			<img src={ game.ImageURL } alt={ game.Title } loading="lazy" class="game-card-image"/>
+			<span class={ "game-card-badge", templ.KV("free-now", game.IsFreeNow), templ.KV("coming-soon", game.IsComingSoon) } data-role="status-badge">
+				if game.IsFreeNow {
+					FREE NOW
+				} else {
+					COMING SOON
+				}
+			</span>
+		</div>
+		<div class="game-card-body">
+			<h5 class="game-card-title">{ game.Title }</h5>
+			<div class="game-card-dates">
+				if game.IsFreeNow {
+					<span data-utc-date={ fmt.Sprintf("%d", game.EndDate) }>Ends: { time.Unix(game.EndDate, 0).Format("Jan 2") }</span>
+				} else {
+					<span data-utc-date={ fmt.Sprintf("%d", game.StartDate) }>From: { time.Unix(game.StartDate, 0).Format("Jan 2") }</span>
+				}
+			</div>
+		</div>
+	</a>
+}

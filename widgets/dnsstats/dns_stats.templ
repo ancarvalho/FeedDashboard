@@ -1,0 +1,122 @@
+package dnsstats
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func formatNumber(n int) string {
+	if n < 1000 {
+		return strconv.Itoa(n)
+	}
+	s := strconv.Itoa(n)
+
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s
+}
+
+func formatApproxNumber(n int) string {
+	if n < 1000 {
+		return strconv.Itoa(n)
+	}
+	return fmt.Sprintf("%.1fk", float64(n)/1000.0)
+}
+
+templ DnsStatsWidgetTemplate(widgetID string, data DnsStatsData) {
+	<div class="widget-actual-content dns-stats-widget-chrome">
+		if data.Stats != nil {
+			<div class="dns-stats">
+				<div class="dns-stats-summary">
+					<div class="dns-stats-summary-item">
+						<div class="color-highlight size-h3">{ formatNumber(data.Stats.TotalQueries) }</div>
+						<div class="size-h6">QUERIES</div>
+					</div>
+					<div class="dns-stats-summary-item">
+						<div class="color-highlight size-h3">{ strconv.Itoa(data.Stats.BlockedPercent) }%</div>
+						<div class="size-h6">BLOCKED</div>
+					</div>
+					if data.Stats.ResponseTime > 0 {
+						<div class="dns-stats-summary-item">
+							<div class="color-highlight size-h3">{ strconv.Itoa(data.Stats.ResponseTime) }ms</div>
+							<div class="size-h6">LATENCY</div>
+						</div>
+					} else {
+						<div class="dns-stats-summary-item">
+							<div class="color-highlight size-h3">{ formatApproxNumber(data.Stats.DomainsBlocked) }</div>
+							<div class="size-h6">DOMAINS</div>
+						</div>
+					}
+				</div>
+				if !data.HideGraph && len(data.Stats.Series) > 0 {
+					<div class="dns-stats-graph margin-top-15">
+						<div class="dns-stats-graph-gridlines-container">
+							<svg class="dns-stats-graph-gridlines" shape-rendering="crispEdges" viewBox="0 0 1 100" preserveAspectRatio="none">
+								<g stroke="var(--base-300)" stroke-width="1">
+									<line x1="0" y1="1" x2="1" y2="1" vector-effect="non-scaling-stroke"></line>
+									<line x1="0" y1="25" x2="1" y2="25" vector-effect="non-scaling-stroke"></line>
+									<line x1="0" y1="50" x2="1" y2="50" vector-effect="non-scaling-stroke"></line>
+									<line x1="0" y1="75" x2="1" y2="75" vector-effect="non-scaling-stroke"></line>
+									<line x1="0" y1="99" x2="1" y2="99" vector-effect="non-scaling-stroke" stroke="var(--base-300)"></line>
+								</g>
+							</svg>
+						</div>
+						<div class="dns-stats-graph-columns">
+							for i, column := range data.Stats.Series {
+								<div class="dns-stats-graph-column" data-popover-type="html" data-popover-position="above">
+									<div data-popover-html style="display: none;">
+										<div class="dns-stats-popover-summary">
+											<div class="dns-stats-summary-item">
+												<div class="color-highlight size-h3">{ formatNumber(column.Queries) }</div>
+												<div class="size-h6">QUERIES</div>
+											</div>
+											<div class="dns-stats-summary-item">
+												<div class="color-highlight size-h3">{ strconv.Itoa(column.PercentBlocked) }%</div>
+												<div class="size-h6">BLOCKED</div>
+											</div>
+										</div>
+									</div>
+									if column.PercentTotal > 0 {
+										<div class="dns-stats-graph-bar" { templ.Attributes{"style": fmt.Sprintf("--bar-height: %d", column.PercentTotal)}... }>
+											if column.Queries > column.Blocked {
+												<div class="queries"></div>
+											}
+											if column.PercentBlocked > 0 {
+												<div class="blocked" { templ.Attributes{"style": fmt.Sprintf("--percent: %d%%", column.PercentBlocked)}... }></div>
+											}
+										</div>
+									}
+									<div class="dns-stats-graph-time">{ data.TimeLabels[i] }</div>
+								</div>
+							}
+						</div>
+					</div>
+				}
+				if !data.HideTopDomains && len(data.Stats.TopBlockedDomains) > 0 {
+					<details class="details margin-top-40">
+						<summary class="summary">Top blocked domains</summary>
+						<ul class="dns-stats-top-domains">
+							for _, domain := range data.Stats.TopBlockedDomains {
+								<li class="dns-stats-domain-item">
+									<div class="text-truncate">{ domain.Domain }</div>
+									<div class="dns-stats-domain-percent"><span class="color-highlight">{ strconv.Itoa(domain.PercentBlocked) }</span>%</div>
+								</li>
+							}
+						</ul>
+					</details>
+				}
+			</div>
+		} else if data.FetchError != "" {
+			<div class="widget-error-content">
+				<p>Could not load DNS stats.</p>
+				<p class="error-details">{ data.FetchError }</p>
+			</div>
+		} else {
+			<div class="weather-loading-state">
+				<div class="spinner"></div>
+				<p>Loading DNS stats...</p>
+			</div>
+		}
+	</div>
+}
