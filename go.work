@@ -2,7 +2,8 @@ go 1.25.0
 
 
 use (
-	./core	
+	./core
+	./widgets/all	
 )
 
 replace (

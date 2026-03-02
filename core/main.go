@@ -1,4 +1,4 @@
-package core
+package main
 
 import (
 	"FeedDashboard/app"
@@ -12,7 +12,9 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
+	"time"
 
 	"github.com/rs/zerolog/log"
 )
@@ -67,16 +69,57 @@ func main() {
 		Assets:        manifest,
 	}
 
-	router := router.Routes(commonServices, 9090)
+	srv := router.Routes(commonServices, 9090)
 
 	go func() {
 		log.Info().Msgf("Server listening on http://localhost:%s", 9090)
-		if err := router.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal().Err(err).Msg("ListenAndServe error")
 		}
 	}()
 
 	<-appCtx.Done()
 	log.Info().Msg("Shutting down server and services...")
+
+	// Create a dedicated shutdown context with a longer timeout
+	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancelShutdown()
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+
+	// Shutdown HTTP Server
+	go func() {
+		defer wg.Done()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			log.Err(err).Msg("Server shutdown failed")
+		} else {
+			log.Info().Msg("HTTP server closed")
+		}
+	}()
+
+	// Shutdown Widget Manager
+	go func() {
+		defer wg.Done()
+		widgetMgr.StopAndRemoveAllWidgets(shutdownCtx)
+		log.Info().Msg("Widget manager shutdown complete")
+	}()
+
+	// Wait for both to finish or timeout
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+
+	select {
+	case <-done:
+		log.Info().Msg("Graceful shutdown complete")
+	case <-shutdownCtx.Done():
+		log.Warn().Msg("Shutdown timed out, forcing exit")
+		// Force close the server if shutdown timed out
+		_ = srv.Close()
+	}
+	log.Info().Msg("Server exited")
 
 }

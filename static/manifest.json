@@ -1,0 +1,18 @@
+{
+  "name": "Feed Dashboard",
+  "short_name": "FD",
+  "description": "A Feed Dashboard app",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5a4",
+  "icons": [
+    {
+      "src": "/static/icons/logo.82283952.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ]
+}

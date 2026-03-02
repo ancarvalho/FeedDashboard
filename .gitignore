@@ -11,7 +11,7 @@ codebook.toml
 generated_sql.go
 generated_scanner.go
 generated/
-core/app/embedded
+core/embedded/static
 generated_persistence*
 generated_form*
 *.bak

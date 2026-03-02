@@ -1,0 +1,75 @@
+.widget-solo-body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+.widget-solo-main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.widget-solo-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-4);
+}
+
+/* Auto-hiding Solo Topbar */
+.solo-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: var(--base-100);
+    border-bottom: 1px solid var(--base-300);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--spacing-4);
+    z-index: 1000;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease-in-out;
+    box-shadow: var(--shadow-md);
+}
+
+.solo-topbar:hover,
+.solo-topbar.visible {
+    transform: translateY(0);
+}
+
+/* Trigger area for the topbar */
+.solo-topbar-trigger {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    z-index: 999;
+}
+
+.solo-topbar-trigger:hover + .solo-topbar {
+    transform: translateY(0);
+}
+
+.solo-topbar-left, .solo-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.solo-topbar-title {
+    font-weight: var(--font-bold);
+    font-size: var(--font-size-sm);
+    color: var(--base-content);
+}
+
+/* Ensure widget takes full space in solo mode if needed */
+.widget-solo-container > .widget {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}

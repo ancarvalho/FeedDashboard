@@ -17,21 +17,21 @@ type EmbeddedAssets struct {
 	assets map[string]string
 }
 
-// embed all:assets
+//go:embed all:static
 var embeddedAssets embed.FS
 
 var embeddedFS fs.FS
 
 func InitAssets() EmbeddedAssets {
 	assetsManifest := make(map[string]string)
-	subFs, err := fs.Sub(embeddedAssets, "assets")
+	subFs, err := fs.Sub(embeddedAssets, "static")
 	if err != nil {
 		log.Fatal().Msg("Failed to Create assets Directory")
 	}
 
 	embeddedFS = subFs
 
-	file, err := embeddedFS.Open("manifest.json")
+	file, err := embeddedFS.Open("asset-manifest.json")
 	if err != nil {
 		log.Panic().Err(err).Msg("Failed to Open Manifest")
 	}

@@ -1,0 +1,284 @@
+:root {
+  /* Breakpoints (for reference, media queries are in styles.css) */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+
+  /* Spacing (based on 1rem = 16px) */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+
+  /* Font Sizes */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-5xl: 3rem;
+
+  /* Font Weights */
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Radii */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+/* --- THEME COLOR DEFINITIONS --- */
+
+/* --- Default Light Theme --- */
+html.theme-light {
+  --primary: hsl(217, 91%, 60%);
+  --primary-focus: hsl(217, 91%, 55%);
+  --primary-content: hsl(0, 0%, 100%);
+  --secondary: hsl(215, 14%, 65%);
+  --secondary-focus: hsl(215, 14%, 55%);
+  --secondary-content: hsl(0, 0%, 100%);
+  --accent: hsl(327, 88%, 64%);
+  --accent-focus: hsl(327, 88%, 59%);
+  --accent-content: hsl(0, 0%, 100%);
+  --neutral: hsl(220, 13%, 24%);
+  --neutral-focus: hsl(220, 13%, 14%);
+  --neutral-content: hsl(220, 17%, 93%);
+  --base-100: hsl(0, 0%, 100%);
+  --base-200: hsl(220, 16%, 97%);
+  --base-300: hsl(220, 15%, 90%);
+  --base-content: hsl(220, 13%, 24%);
+  --info: hsl(217, 91%, 60%);
+  --success: hsl(150, 60%, 45%);
+  --warning: hsl(39, 96%, 58%);
+  --error: hsl(0, 80%, 60%);
+  --info-content: hsl(0, 0%, 100%);
+  --success-content: hsl(0, 0%, 100%);
+  --warning-content: hsl(220, 13%, 24%);
+  --error-content: hsl(0, 0%, 100%);
+  --icon-filter-base: brightness(0) saturate(100%) invert(14%)
+    sepia(11%) saturate(2321%) hue-rotate(176deg) brightness(93%)
+    contrast(89%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(100%)
+    sepia(100%) saturate(0%) hue-rotate(101deg) brightness(104%)
+    contrast(104%);
+  --icon-filter-secondary: brightness(0) saturate(100%) invert(100%)
+    sepia(100%) saturate(0%) hue-rotate(101deg) brightness(104%)
+    contrast(104%);
+  --icon-filter-accent: brightness(0) saturate(100%) invert(100%)
+    sepia(100%) saturate(0%) hue-rotate(101deg) brightness(104%)
+    contrast(104%);
+  --icon-filter-error: brightness(0) saturate(100%) invert(100%)
+    sepia(100%) saturate(0%) hue-rotate(101deg) brightness(104%)
+    contrast(104%);
+}
+
+/* --- Generic Dark Theme --- */
+html.theme-dark {
+  --primary: hsl(217, 80%, 70%);
+  --primary-focus: hsl(217, 91%, 60%);
+  --primary-content: hsl(220, 13%, 14%);
+  --secondary: hsl(215, 10%, 75%);
+  --secondary-focus: hsl(215, 14%, 65%);
+  --secondary-content: hsl(220, 13%, 14%);
+  --accent: hsl(327, 80%, 74%);
+  --accent-focus: hsl(327, 88%, 64%);
+  --accent-content: hsl(220, 13%, 14%);
+  --neutral: hsl(220, 15%, 90%);
+  --neutral-focus: hsl(0, 0%, 100%);
+  --neutral-content: hsl(220, 13%, 24%);
+  --base-100: hsl(220, 13%, 24%);
+  --base-200: hsl(220, 13%, 14%);
+  --base-300: hsl(220, 14%, 34%);
+  --base-content: hsl(220, 16%, 97%);
+  --info: hsl(217, 80%, 70%);
+  --success: hsl(150, 70%, 55%);
+  --warning: hsl(39, 90%, 68%);
+  --error: hsl(0, 85%, 70%);
+  --info-content: hsl(220, 13%, 14%);
+  --success-content: hsl(220, 13%, 14%);
+  --warning-content: hsl(220, 13%, 14%);
+  --error-content: hsl(220, 13%, 14%);
+  --icon-filter-base: brightness(0) saturate(100%) invert(99%) sepia(4%)
+    saturate(418%) hue-rotate(187deg) brightness(115%) contrast(88%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(10%)
+    sepia(10%) saturate(889%) hue-rotate(177deg) brightness(93%)
+    contrast(92%);
+  --icon-filter-secondary: brightness(0) saturate(100%) invert(10%)
+    sepia(10%) saturate(889%) hue-rotate(177deg) brightness(93%)
+    contrast(92%);
+  --icon-filter-accent: brightness(0) saturate(100%) invert(10%)
+    sepia(10%) saturate(889%) hue-rotate(177deg) brightness(93%)
+    contrast(92%);
+  --icon-filter-error: brightness(0) saturate(100%) invert(10%)
+    sepia(10%) saturate(889%) hue-rotate(177deg) brightness(93%)
+    contrast(92%);
+}
+
+/* --- Catppuccin Latte (Light) --- */
+html.theme-catppuccin-latte {
+  --primary: hsl(232, 72%, 60%);
+  --primary-focus: hsl(232, 72%, 55%);
+  --primary-content: hsl(230, 50%, 98%);
+  --secondary: hsl(232, 16%, 58%);
+  --secondary-focus: hsl(232, 16%, 48%);
+  --secondary-content: hsl(230, 50%, 98%);
+  --accent: hsl(325, 66%, 69%);
+  --accent-focus: hsl(325, 66%, 64%);
+  --accent-content: hsl(230, 50%, 98%);
+  --neutral: hsl(232, 16%, 40%);
+  --neutral-focus: hsl(232, 16%, 30%);
+  --neutral-content: hsl(230, 50%, 98%);
+  --base-100: hsl(230, 50%, 98%);
+  --base-200: hsl(230, 33%, 96%);
+  --base-300: hsl(230, 22%, 91%);
+  --base-content: hsl(232, 16%, 30%);
+  --info: hsl(202, 78%, 61%);
+  --success: hsl(140, 44%, 60%);
+  --warning: hsl(36, 88%, 68%);
+  --error: hsl(0, 70%, 60%);
+  --info-content: hsl(230, 50%, 98%);
+  --success-content: hsl(230, 50%, 98%);
+  --warning-content: hsl(232, 16%, 30%);
+  --error-content: hsl(230, 50%, 98%);
+
+  --icon-filter-base: brightness(0) saturate(100%) invert(31%)
+    sepia(10%) saturate(666%) hue-rotate(193deg) brightness(96%)
+    contrast(88%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(100%)
+    sepia(1%) saturate(432%) hue-rotate(183deg) brightness(115%)
+    contrast(88%);
+  --icon-filter-secondary: var(--icon-filter-primary);
+  --icon-filter-accent: var(--icon-filter-primary);
+  --icon-filter-error: var(--icon-filter-primary);
+}
+
+/* --- Catppuccin Frappe (Darker) --- */
+html.theme-catppuccin-frappe {
+  --primary: hsl(200, 82%, 71%);
+  --primary-focus: hsl(200, 82%, 66%);
+  --primary-content: hsl(224, 21%, 23%);
+  --secondary: hsl(224, 14%, 56%);
+  --secondary-focus: hsl(224, 14%, 46%);
+  --secondary-content: hsl(223, 38%, 86%);
+  --accent: hsl(325, 76%, 78%);
+  --accent-focus: hsl(325, 76%, 73%);
+  --accent-content: hsl(224, 21%, 23%);
+  --neutral: hsl(223, 38%, 86%);
+  --neutral-focus: hsl(223, 38%, 96%);
+  --neutral-content: hsl(224, 21%, 23%);
+  --base-100: hsl(224, 21%, 23%);
+  --base-200: hsl(225, 20%, 19%);
+  --base-300: hsl(225, 15%, 30%);
+  --base-content: hsl(223, 38%, 86%);
+  --info: hsl(193, 66%, 71%);
+  --success: hsl(130, 58%, 70%);
+  --warning: hsl(43, 89%, 73%);
+  --error: hsl(352, 78%, 72%);
+  --info-content: hsl(224, 21%, 23%);
+  --success-content: hsl(224, 21%, 23%);
+  --warning-content: hsl(224, 21%, 23%);
+  --error-content: hsl(224, 21%, 23%);
+
+  --icon-filter-base: brightness(0) saturate(100%) invert(88%)
+    sepia(13%) saturate(541%) hue-rotate(177deg) brightness(99%)
+    contrast(95%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(20%)
+    sepia(10%) saturate(583%) hue-rotate(186deg) brightness(94%)
+    contrast(88%);
+  --icon-filter-secondary: var(--icon-filter-base);
+  --icon-filter-accent: var(--icon-filter-primary);
+  --icon-filter-error: var(--icon-filter-primary);
+}
+
+/* --- Catppuccin Macchiato (Dark) --- */
+html.theme-catppuccin-macchiato {
+  --primary: hsl(205, 88%, 76%);
+  --primary-focus: hsl(205, 88%, 71%);
+  --primary-content: hsl(226, 23%, 19%);
+  --secondary: hsl(225, 14%, 58%);
+  --secondary-focus: hsl(225, 14%, 48%);
+  --secondary-content: hsl(225, 38%, 88%);
+  --accent: hsl(325, 85%, 80%);
+  --accent-focus: hsl(325, 85%, 75%);
+  --accent-content: hsl(226, 23%, 19%);
+  --neutral: hsl(225, 38%, 88%);
+  --neutral-focus: hsl(225, 38%, 98%);
+  --neutral-content: hsl(226, 23%, 19%);
+  --base-100: hsl(226, 23%, 19%);
+  --base-200: hsl(227, 22%, 15%);
+  --base-300: hsl(226, 16%, 26%);
+  --base-content: hsl(225, 38%, 88%);
+  --info: hsl(197, 76%, 74%);
+  --success: hsl(136, 57%, 73%);
+  --warning: hsl(42, 87%, 76%);
+  --error: hsl(355, 84%, 75%);
+  --info-content: hsl(226, 23%, 19%);
+  --success-content: hsl(226, 23%, 19%);
+  --warning-content: hsl(226, 23%, 19%);
+  --error-content: hsl(226, 23%, 19%);
+
+  --icon-filter-base: brightness(0) saturate(100%) invert(91%) sepia(8%)
+    saturate(996%) hue-rotate(179deg) brightness(98%) contrast(96%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(14%)
+    sepia(19%) saturate(588%) hue-rotate(196deg) brightness(92%)
+    contrast(89%);
+  --icon-filter-secondary: var(--icon-filter-base);
+  --icon-filter-accent: var(--icon-filter-primary);
+  --icon-filter-error: var(--icon-filter-primary);
+}
+
+/* --- Catppuccin Mocha (Darkest) --- */
+html.theme-catppuccin-mocha {
+  --primary: hsl(207, 90%, 79%);
+  --primary-focus: hsl(207, 90%, 74%);
+  --primary-content: hsl(240, 26%, 16%);
+  --secondary: hsl(240, 9%, 58%);
+  --secondary-focus: hsl(240, 9%, 48%);
+  --secondary-content: hsl(236, 33%, 89%);
+  --accent: hsl(325, 88%, 82%);
+  --accent-focus: hsl(325, 88%, 77%);
+  --accent-content: hsl(240, 26%, 16%);
+  --neutral: hsl(236, 33%, 89%);
+  --neutral-focus: hsl(236, 33%, 99%);
+  --neutral-content: hsl(240, 26%, 16%);
+  --base-100: hsl(240, 26%, 16%);
+  --base-200: hsl(240, 25%, 12%);
+  --base-300: hsl(240, 16%, 22%);
+  --base-content: hsl(236, 33%, 89%);
+  --info: hsl(199, 80%, 76%);
+  --success: hsl(142, 56%, 75%);
+  --warning: hsl(45, 88%, 78%);
+  --error: hsl(358, 86%, 77%);
+  --info-content: hsl(240, 26%, 16%);
+  --success-content: hsl(240, 26%, 16%);
+  --warning-content: hsl(240, 26%, 16%);
+  --error-content: hsl(240, 26%, 16%);
+
+  --icon-filter-base: brightness(0) saturate(100%) invert(86%)
+    sepia(12%) saturate(302%) hue-rotate(191deg) brightness(108%)
+    contrast(90%);
+  --icon-filter-primary: brightness(0) saturate(100%) invert(9%)
+    sepia(10%) saturate(1499%) hue-rotate(204deg) brightness(94%)
+    contrast(89%);
+  --icon-filter-secondary: var(--icon-filter-base);
+  --icon-filter-accent: var(--icon-filter-primary);
+  --icon-filter-error: var(--icon-filter-primary);
+}

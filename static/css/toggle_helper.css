@@ -1,0 +1,25 @@
+[data-visibility-target] {
+  max-height: 1000px;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    max-height 350ms ease-in-out,
+    opacity 300ms ease-in,
+    padding 350ms ease-in-out,
+    margin 350ms ease-in-out,
+    border-width 350ms ease-in-out,
+    font-size 350ms ease-in-out,
+    line-height 350ms ease-in-out;
+}
+
+[data-visibility-target].is-hidden {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  border-width: 0;
+  font-size: 0;
+  line-height: 0;
+}

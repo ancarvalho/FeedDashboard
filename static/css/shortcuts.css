@@ -1,0 +1,102 @@
+.shortcuts-help-modal h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--spacing-4);
+}
+
+.shortcuts-help-modal ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.shortcuts-help-modal li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-2) 0;
+  border-bottom: 1px solid var(--base-200);
+}
+
+.shortcuts-help-modal li div {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.shortcuts-help-modal kbd {
+  font-family: monospace;
+  background-color: var(--base-200);
+  border: 1px solid var(--base-300);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.command-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 var(--spacing-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: hsla(var(--neutral), 0.95);
+  backdrop-filter: blur(4px);
+  color: var(--base-content);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid hsla(var(--base-100), 0.5);
+
+  font-size: 1.25rem;
+  font-weight: var(--font-bold);
+  font-family: monospace;
+
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  visibility: hidden;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    visibility 150ms;
+  pointer-events: none;
+}
+
+.command-hint.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.command-mode-targetable {
+  transition:
+    filter 200ms ease,
+    opacity 200ms ease;
+  filter: brightness(0.98) saturate(0.98);
+}
+
+.widget.command-mode-selected {
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px var(--primary),
+    var(--shadow-xl);
+}
+
+.command-hint .action-key {
+  display: inline-block;
+  color: var(--primary);
+  background-color: var(--primary-content);
+  border-radius: var(--radius-sm);
+  padding: 0 0.3em;
+  margin: 0 0.2em;
+  font-size: 0.9rem;
+}

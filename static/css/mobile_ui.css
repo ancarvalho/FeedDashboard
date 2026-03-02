@@ -1,0 +1,194 @@
+.mobile-controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: none;
+}
+
+@media (max-width: 767px) {
+  * {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  *::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+
+  .page-header,
+  .hidden-on-mobile {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 60px;
+  }
+
+  .dashboard-root-container {
+    display: block !important;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .dashboard-root-container > .widget {
+    display: none;
+    width: 100% !important;
+    min-width: 100% !important;
+    opacity: 0;
+    transform: translateX(20px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .dashboard-root-container > .widget.is-paged-active {
+    display: flex;
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .mobile-controls {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+}
+
+.mobile-main-menu {
+  background-color: var(--base-100);
+  border-top: 1px solid var(--base-300);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  visibility: hidden;
+}
+.mobile-controls.menu-is-open .mobile-main-menu {
+  max-height: 50vh;
+  visibility: visible;
+  padding: var(--spacing-4);
+  padding-bottom: calc(var(--spacing-4) + env(safe-area-inset-bottom));
+}
+.mobile-main-menu__content {
+  display: flex;
+  flex-direction: column;
+}
+.mobile-main-menu__pages .page-nav {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.mobile-main-menu__controls {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.mobile-main-menu__controls .add-widget-control {
+  display: none;
+  padding-top: var(--spacing-2);
+}
+body.editing-mode-active
+  .mobile-main-menu__controls
+  .add-widget-control {
+  display: flex;
+}
+
+.mobile-bottom-bar {
+  height: 60px;
+  width: 100%;
+  background-color: hsla(var(--base-100) / 0.85);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--base-300);
+  display: flex;
+  align-items: stretch;
+}
+
+.mobile-bar-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--base-content);
+  cursor: pointer;
+  max-width: 52px;
+  min-width: 52px;
+  transition:
+    transform 300ms ease,
+    color 200ms ease;
+}
+
+.mobile-controls.menu-is-open .menu-toggler {
+  transform: rotate(180deg);
+}
+
+body.editing-mode-active .edit-toggler {
+  color: var(--primary);
+}
+
+.mobile-widget-pager {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mobile-widget-pager::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-pager-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-1);
+  color: hsla(var(--base-content) / 0.4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 200ms ease-in-out;
+}
+.mobile-pager-button .icon-square {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mobile-pager-button.active {
+  color: var(--primary);
+}
+.mobile-pager-button.active .icon-square {
+  transform: rotate(45deg);
+}
+
+.mobile-pager-indicator {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: hsla(var(--base-content) / 0.2);
+}
+
+@media (min-width: 1024px) {
+  .mobile-nav {
+    display: none !important;
+  }
+  body.mobile-nav-active {
+    padding-bottom: 0;
+  }
+  .dashboard-root-container > .widget {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-root-container {
+    flex-direction: column;
+    --max-grid-spans: 1;
+  }
+  .dashboard-root-container > .widget {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+  .page-footer {
+    display: none;
+  }
+}
